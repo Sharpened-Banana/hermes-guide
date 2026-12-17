@@ -1,0 +1,2516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hermes Agent — The Complete Guide</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1c1b19; --muted: #6b665e; --card: #ffffff; --border: #e6e2da;
+    --accent: #0e7a6d; --accent-soft: #e3f3f0; --code-bg: #f2efe8; --warn-bg: #fff6e0; --warn-border: #e8c46a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12110f; --fg: #e9e5dd; --muted: #a39c8f; --card: #1a1815; --border: #322e28;
+      --accent: #4fd1c0; --accent-soft: #16332f; --code-bg: #24211c; --warn-bg: #2b2414; --warn-border: #6b5626;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  }
+  .layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); max-width: 1320px; margin: 0 auto; }
+  nav.side {
+    position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto;
+    padding: 28px 18px 28px 24px; border-right: 1px solid var(--border);
+    font-size: 13.5px;
+  }
+  nav.side a { color: var(--muted); text-decoration: none; display: block; padding: 3px 0; }
+  nav.side a:hover { color: var(--accent); }
+  nav.side .toc > ul { list-style: none; padding-left: 0; margin: 0; }
+  nav.side .toc ul ul { list-style: none; padding-left: 14px; margin: 2px 0 6px; font-size: 12.5px; }
+  nav.side .brand { font-weight: 700; font-size: 15px; margin-bottom: 14px; color: var(--fg); }
+  main { padding: 32px 44px 80px; max-width: 920px; }
+  h1 { font-size: 34px; line-height: 1.15; margin: 0 0 10px; letter-spacing: -0.01em; }
+  h2 { font-size: 25px; margin: 48px 0 14px; padding-top: 18px; border-top: 1px solid var(--border); letter-spacing: -0.01em; }
+  h3 { font-size: 19px; margin: 30px 0 10px; }
+  h4 { font-size: 16px; margin: 22px 0 8px; }
+  p { margin: 10px 0; }
+  a { color: var(--accent); }
+  code { background: var(--code-bg); padding: 1.5px 5px; border-radius: 4px; font: 13.5px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  pre { background: var(--code-bg); padding: 14px 16px; border-radius: 8px; overflow-x: auto; border: 1px solid var(--border); }
+  pre code { background: none; padding: 0; font-size: 13px; }
+  table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 14px; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--card); font-weight: 600; }
+  tr:nth-child(even) td { background: color-mix(in srgb, var(--card) 55%, transparent); }
+  blockquote { margin: 16px 0; padding: 10px 16px; background: var(--warn-bg); border-left: 4px solid var(--warn-border); border-radius: 0 6px 6px 0; }
+  blockquote p { margin: 4px 0; }
+  ul, ol { padding-left: 24px; }
+  li { margin: 4px 0; }
+  hr { border: 0; border-top: 1px solid var(--border); margin: 30px 0; }
+  input[type=checkbox] { margin-right: 6px; }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    nav.side { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--border); }
+    main { padding: 22px 18px 60px; }
+  }
+  @media print {
+    nav.side { display: none; }
+    .layout { display: block; }
+    main { max-width: none; padding: 0; }
+    body { background: #fff; color: #000; }
+    pre, table { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav class="side">
+    <div class="brand">Hermes Agent — Complete Guide</div>
+    <div class="toc">
+<ul>
+<li><a href="#table-of-contents">Table of contents</a></li>
+<li><a href="#1-tldr--the-60-second-version">1. TL;DR — the 60-second version</a></li>
+<li><a href="#2-what-hermes-agent-is">2. What Hermes Agent is</a><ul>
+<li><a href="#21-the-learning-loop-why-it-gets-better">2.1 The learning loop (why it gets better)</a></li>
+</ul>
+</li>
+<li><a href="#3-the-mental-model--how-it-actually-works">3. The mental model — how it actually works</a><ul>
+<li><a href="#31-the-agent-loop">3.1 The agent loop</a></li>
+<li><a href="#32-what-the-model-sees-on-every-turn">3.2 What the model sees on every turn</a></li>
+<li><a href="#33-tools--how-it-acts">3.3 Tools — how it acts</a></li>
+<li><a href="#34-sessions">3.4 Sessions</a></li>
+<li><a href="#35-the-gateway">3.5 The gateway</a></li>
+<li><a href="#36-everything-lives-in-the-hermes-home">3.6 Everything lives in the Hermes home</a></li>
+<li><a href="#37-agent-vocabulary-at-a-glance">3.7 Agent vocabulary at a glance</a></li>
+</ul>
+</li>
+<li><a href="#4-installation-and-the-surfaces">4. Installation and the surfaces</a><ul>
+<li><a href="#41-ways-to-install">4.1 Ways to install</a></li>
+<li><a href="#42-first-run-commands">4.2 First-run commands</a></li>
+<li><a href="#43-the-surfaces-every-way-to-talk-to-hermes">4.3 The surfaces (every way to talk to Hermes)</a></li>
+<li><a href="#44-updating-and-backups">4.4 Updating and backups</a></li>
+</ul>
+</li>
+<li><a href="#5-your-setup-today--an-audit">5. Your setup today — an audit</a><ul>
+<li><a href="#51-what-you-have">5.1 What you have</a></li>
+<li><a href="#52-what-i-changed-during-this-session">5.2 What I changed during this session</a></li>
+<li><a href="#53-whats-optional--missing-all-covered-in-section-20">5.3 What's optional / missing (all covered in section 20)</a></li>
+</ul>
+</li>
+<li><a href="#6-models-providers-and-credentials">6. Models, providers and credentials</a><ul>
+<li><a href="#61-two-kinds-of-model-slots">6.1 Two kinds of model slots</a></li>
+<li><a href="#62-providers">6.2 Providers</a></li>
+<li><a href="#63-choosing-and-switching-models">6.3 Choosing and switching models</a></li>
+<li><a href="#64-fallbacks-and-credential-pools">6.4 Fallbacks and credential pools</a></li>
+<li><a href="#65-your-provider-situation-in-plain-terms">6.5 Your provider situation in plain terms</a></li>
+</ul>
+</li>
+<li><a href="#7-configuration">7. Configuration</a><ul>
+<li><a href="#71-the-two-files">7.1 The two files</a></li>
+<li><a href="#72-config-commands">7.2 Config commands</a></li>
+<li><a href="#73-the-sections-that-matter-most">7.3 The sections that matter most</a></li>
+<li><a href="#74-profiles-and-hermes_home">7.4 Profiles and HERMES_HOME</a></li>
+</ul>
+</li>
+<li><a href="#8-agents--the-full-story">8. Agents — the full story</a><ul>
+<li><a href="#81-the-three-meanings">8.1 The three meanings</a></li>
+<li><a href="#82-the-default-agent">8.2 The default agent</a></li>
+<li><a href="#83-named-agents-profiles--permanent-specialists">8.3 Named agents (profiles) — permanent specialists</a></li>
+<li><a href="#84-subagents--delegation-inside-a-conversation">8.4 Subagents — delegation inside a conversation</a></li>
+<li><a href="#85-spawning-separate-hermes-processes">8.5 Spawning separate Hermes processes</a></li>
+<li><a href="#86-kanban--the-multi-agent-work-board">8.6 Kanban — the multi-agent work board</a></li>
+<li><a href="#87-choosing-the-right-mechanism">8.7 Choosing the right mechanism</a></li>
+<li><a href="#88-agent-recipes-starting-points">8.8 Agent recipes (starting points)</a></li>
+</ul>
+</li>
+<li><a href="#9-routines-cron">9. Routines (cron)</a><ul>
+<li><a href="#91-creating-a-routine">9.1 Creating a routine</a></li>
+<li><a href="#92-anatomy-of-a-job">9.2 Anatomy of a job</a></li>
+<li><a href="#93-event-triggered-routines-webhooks">9.3 Event-triggered routines (webhooks)</a></li>
+<li><a href="#94-script-only-routines-no-llm">9.4 Script-only routines (no LLM)</a></li>
+<li><a href="#95-blueprints-and-ideas">9.5 Blueprints and ideas</a></li>
+</ul>
+</li>
+<li><a href="#10-memory">10. Memory</a><ul>
+<li><a href="#101-what-memory-is">10.1 What memory is</a></li>
+<li><a href="#102-how-the-agent-writes-memory">10.2 How the agent writes memory</a></li>
+<li><a href="#103-the-frozen-snapshot-why-new-memories-dont-show-up">10.3 The frozen snapshot (why new memories "don't show up")</a></li>
+<li><a href="#104-session-boundaries-matter">10.4 Session boundaries matter</a></li>
+<li><a href="#105-what-to-save-vs-skip">10.5 What to save vs skip</a></li>
+<li><a href="#106-write-approval-and-troubleshooting">10.6 Write approval and troubleshooting</a></li>
+<li><a href="#107-external-memory-providers">10.7 External memory providers</a></li>
+<li><a href="#108-your-memory-today">10.8 Your memory today</a></li>
+</ul>
+</li>
+<li><a href="#11-skills">11. Skills</a><ul>
+<li><a href="#111-what-a-skill-is">11.1 What a skill is</a></li>
+<li><a href="#112-using-skills">11.2 Using skills</a></li>
+<li><a href="#113-your-skills-today">11.3 Your skills today</a></li>
+<li><a href="#114-where-skills-live">11.4 Where skills live</a></li>
+<li><a href="#115-creating-and-editing-skills">11.5 Creating and editing skills</a></li>
+<li><a href="#116-the-curator-skill-maintenance">11.6 The curator (skill maintenance)</a></li>
+<li><a href="#117-skills-hub-bundles-gates">11.7 Skills Hub, bundles, gates</a></li>
+</ul>
+</li>
+<li><a href="#12-tools-and-toolsets">12. Tools and toolsets</a><ul>
+<li><a href="#121-the-tool-families">12.1 The tool families</a></li>
+<li><a href="#122-using-and-toggling-tools">12.2 Using and toggling tools</a></li>
+<li><a href="#123-terminal-backends">12.3 Terminal backends</a></li>
+<li><a href="#124-mcp-model-context-protocol">12.4 MCP (Model Context Protocol)</a></li>
+<li><a href="#125-plugins-yours">12.5 Plugins (yours)</a></li>
+</ul>
+</li>
+<li><a href="#13-context-files-personality-and-instructions">13. Context files, personality and instructions</a><ul>
+<li><a href="#131-soulmd--who-hermes-is">13.1 SOUL.md — who Hermes is</a></li>
+<li><a href="#132-project-context-files">13.2 Project context files</a></li>
+<li><a href="#133-the-four-files-at-a-glance">13.3 The four files at a glance</a></li>
+<li><a href="#134-context-references">13.4 Context references</a></li>
+</ul>
+</li>
+<li><a href="#14-surfaces-in-depth">14. Surfaces in depth</a><ul>
+<li><a href="#141-hermes-desktop-the-app-you-have">14.1 Hermes Desktop (the app you have)</a></li>
+<li><a href="#142-webapp">14.2 Webapp</a></li>
+<li><a href="#143-cli-and-tui">14.3 CLI and TUI</a></li>
+<li><a href="#144-messaging-gateway">14.4 Messaging gateway</a></li>
+<li><a href="#145-api-server-proxy-acp-mobile">14.5 API server, proxy, ACP, mobile</a></li>
+</ul>
+</li>
+<li><a href="#15-sessions-and-state">15. Sessions and state</a></li>
+<li><a href="#16-automation-beyond-routines">16. Automation beyond routines</a></li>
+<li><a href="#17-security-and-permissions">17. Security and permissions</a><ul>
+<li><a href="#171-approvals">17.1 Approvals</a></li>
+<li><a href="#172-secrets-and-privacy">17.2 Secrets and privacy</a></li>
+<li><a href="#173-isolation">17.3 Isolation</a></li>
+<li><a href="#174-your-posture-today-summary">17.4 Your posture today (summary)</a></li>
+</ul>
+</li>
+<li><a href="#18-extending-hermes">18. Extending Hermes</a></li>
+<li><a href="#19-cheat-sheet">19. Cheat sheet</a><ul>
+<li><a href="#191-everyday-cli">19.1 Everyday CLI</a></li>
+<li><a href="#192-in-session-slash-commands-most-used">19.2 In-session slash commands (most used)</a></li>
+</ul>
+</li>
+<li><a href="#20-your-setup-plan--step-by-step">20. Your setup plan — step by step</a><ul>
+<li><a href="#201-already-done-verified-today">20.1 Already done (verified today)</a></li>
+<li><a href="#202-do-these-next-in-order-15-minutes-total">20.2 Do these next (in order, ~15 minutes total)</a></li>
+<li><a href="#203-a-7-day-ramp">20.3 A 7-day ramp</a></li>
+</ul>
+</li>
+<li><a href="#21-troubleshooting-and-faq">21. Troubleshooting and FAQ</a></li>
+<li><a href="#22-glossary">22. Glossary</a></li>
+<li><a href="#23-where-to-learn-more">23. Where to learn more</a></li>
+</ul>
+</div>
+
+  </nav>
+  <main>
+<h1 id="hermes-agent--the-complete-guide">Hermes Agent — The Complete Guide</h1>
+<p><strong>For:</strong> Alfred (lonezebra) · <strong>Written:</strong> 17 December 2026 · <strong>Your installed version:</strong> v1.0.5 (macOS, Hermes Desktop + CLI)</p>
+<p>This document explains Hermes Agent from zero: what it is, how it thinks, every major part of it (agents, routines, memory, skills, tools, surfaces, security), how your own installation is currently configured, and a step-by-step plan to finish setting it up. It is written to be read top to bottom once, then used as a reference.</p>
+<blockquote>
+<p><strong>How to read this:</strong> every section starts with a short plain-English explanation and then drills down. Section 5 is about <em>your</em> machine. Section 20 is the hands-on setup checklist. Section 19 is a printable cheat sheet. Section 22 is a glossary if a term is unfamiliar.</p>
+</blockquote>
+<p><strong>Official sources of truth</strong> (worth bookmarking):
+- Docs: <a href="https://hermesagent.com/docs">https://hermesagent.com/docs</a>
+- Full docs index for LLMs: <a href="https://hermesagent.com/docs/llms.txt">https://hermesagent.com/docs/llms.txt</a>
+- GitHub: <a href="https://github.com/NousResearch/hermes-agent">https://github.com/NousResearch/hermes-agent</a>
+- Portal (subscription, cloud machines, API keys): <a href="https://portal.nousresearch.com">https://portal.nousresearch.com</a></p>
+<hr />
+<h2 id="table-of-contents">Table of contents</h2>
+<ol>
+<li><a href="#1-tldr--the-60-second-version">TL;DR — the 60-second version</a></li>
+<li><a href="#2-what-hermes-agent-is">What Hermes Agent is</a></li>
+<li><a href="#3-the-mental-model--how-it-actually-works">The mental model — how it actually works</a></li>
+<li><a href="#4-installation-and-the-surfaces">Installation and the surfaces</a></li>
+<li><a href="#5-your-setup-today--an-audit">Your setup today — an audit</a></li>
+<li><a href="#6-models-providers-and-credentials">Models, providers and credentials</a></li>
+<li><a href="#7-configuration">Configuration</a></li>
+<li><a href="#8-agents--the-full-story">Agents — the full story</a></li>
+<li><a href="#9-routines-cron">Routines (cron)</a></li>
+<li><a href="#10-memory">Memory</a></li>
+<li><a href="#11-skills">Skills</a></li>
+<li><a href="#12-tools-and-toolsets">Tools and toolsets</a></li>
+<li><a href="#13-context-files-personality-and-instructions">Context files, personality and instructions</a></li>
+<li><a href="#14-surfaces-in-depth">Surfaces in depth</a></li>
+<li><a href="#15-sessions-and-state">Sessions and state</a></li>
+<li><a href="#16-automation-beyond-routines">Automation beyond routines</a></li>
+<li><a href="#17-security-and-permissions">Security and permissions</a></li>
+<li><a href="#18-extending-hermes">Extending Hermes</a></li>
+<li><a href="#19-cheat-sheet">Cheat sheet</a></li>
+<li><a href="#20-your-setup-plan--step-by-step">Your setup plan — step by step</a></li>
+<li><a href="#21-troubleshooting-and-faq">Troubleshooting and FAQ</a></li>
+<li><a href="#22-glossary">Glossary</a></li>
+<li><a href="#23-where-to-learn-more">Where to learn more</a></li>
+</ol>
+<hr />
+<h2 id="1-tldr--the-60-second-version">1. TL;DR — the 60-second version</h2>
+<ul>
+<li><strong>Hermes Agent is an AI agent that lives on a computer and does things for you.</strong> You talk to it in plain English; it plans, runs commands, reads and writes files, searches the web, drives a browser, sends messages, remembers what it learned, and asks your permission before doing anything risky.</li>
+<li>It is made by <strong>Nous Research</strong>, is open source, and works with almost any AI model behind it — a Nous Portal subscription, Anthropic, OpenAI, Google, DeepSeek, xAI, OpenRouter, or a model running locally on your own machine.</li>
+<li>It is <strong>not</strong> just a chat window. The same agent runs in a <strong>terminal CLI</strong>, a <strong>native desktop app</strong>, a <strong>browser webapp</strong>, <strong>20+ messaging platforms</strong> (Telegram, Discord, Slack, WhatsApp, iMessage, Teams, email, …), inside <strong>IDEs</strong> (VS Code, Zed, JetBrains), and as an <strong>OpenAI-compatible API</strong>.</li>
+<li>The three ideas that make it different from a chatbot:
+  1. <strong>Memory</strong> — it keeps a small, curated set of facts about you and your environment in files that load into every new conversation.
+  2. <strong>Skills</strong> — reusable "how-to" documents it writes and refines as it works, loaded on demand.
+  3. <strong>Tools</strong> — real actions on your machine and the web, not just text.</li>
+<li><strong>An agent is just a Hermes home directory</strong> (<code>~/.hermes/</code>). <strong>Named agents</strong> are extra homes under <code>~/.hermes/profiles/&lt;name&gt;/</code>. <strong>Subagents</strong> are short-lived helpers a conversation spawns. <strong>Routines</strong> are scheduled prompts (cron jobs) that run by themselves.</li>
+<li>Everything you configure lives in two files: <code>~/.hermes/config.yaml</code> (settings) and <code>~/.hermes/.env</code> (secrets). Never put an API key in <code>config.yaml</code>, never put a setting in <code>.env</code>.</li>
+</ul>
+<hr />
+<h2 id="2-what-hermes-agent-is">2. What Hermes Agent is</h2>
+<p><strong>Hermes Agent</strong> is an open-source AI agent framework by Nous Research. It belongs to the same family of tools as Claude Code (Anthropic), Codex (OpenAI) and OpenClaw: <strong>autonomous agents</strong> that use <em>tool calling</em> to act on a computer rather than only answering questions.</p>
+<p>Core properties:</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>What it means in practice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Model-agnostic</strong></td>
+<td>You pick the brain: Nous Portal (300+ frontier models), Anthropic, OpenAI / Codex, Google Gemini / Vertex, DeepSeek, xAI, OpenRouter, Mistral, Groq, local models (LM Studio, Ollama, vLLM), or any custom OpenAI-compatible endpoint. Switch mid-workflow.</td>
+</tr>
+<tr>
+<td><strong>Cross-platform</strong></td>
+<td>Linux, macOS, Windows (native), WSL2, Docker, Nix, Android (Termux).</td>
+</tr>
+<tr>
+<td><strong>Many surfaces, one agent</strong></td>
+<td>CLI, Ink TUI, native Electron Desktop app, browser Webapp, messaging gateway, IDE integration (ACP), OpenAI-compatible API server. Same config, memory, skills and sessions underneath.</td>
+</tr>
+<tr>
+<td><strong>Self-improving</strong></td>
+<td>After finishing a task it can save the procedure as a <strong>skill</strong>; it maintains those skills over time (a background <strong>curator</strong> archives stale ones); it writes notes to <strong>memory</strong> that carry into future sessions.</td>
+</tr>
+<tr>
+<td><strong>Persistent memory</strong></td>
+<td>Two small curated files (<code>MEMORY.md</code>, <code>USER.md</code>) plus full-text search over every past conversation (<code>session_search</code>). Optional external memory providers (Honcho, Mem0, etc.).</td>
+</tr>
+<tr>
+<td><strong>Long-running / headless</strong></td>
+<td>It does not need your laptop open: run it on a $5 VPS, a home server, or a Hermes Cloud instance and talk to it from Telegram.</td>
+</tr>
+<tr>
+<td><strong>Extensible</strong></td>
+<td>60+ tools, MCP servers, plugins, hooks, webhooks, custom themes/skins, desktop UI plugins, TUI widgets, even animated "pet" mascots.</td>
+</tr>
+<tr>
+<td><strong>Profiles</strong></td>
+<td>Multiple fully isolated Hermes instances ("agents") on one machine, each with its own model, memory, skills, credentials and sessions.</td>
+</tr>
+</tbody>
+</table>
+<p>What it is <strong>not</strong>: an IDE-tethered autocomplete, a thin wrapper around a single chat API, or a closed service. It is an agent runtime with a learning loop that you own and can inspect — every memory entry, skill, session and config line is a plain file or SQLite row on your disk.</p>
+<h3 id="21-the-learning-loop-why-it-gets-better">2.1 The learning loop (why it gets better)</h3>
+<pre><code>you give a task  →  agent works (tools)  →  task ends / session ends
+                                              │
+              ┌───────────────────────────────┼─────────────────────────────┐
+              ▼                               ▼                             ▼
+      memory entry saved            skill created / patched            session stored
+   (MEMORY.md / USER.md)            (~/.hermes/skills/&lt;name&gt;/)        (state.db, searchable)
+              │                               │                             │
+              └─────────────── loaded into the NEXT session's prompt ───────┘
+</code></pre>
+<ul>
+<li><strong>Memory</strong> holds <em>facts</em> (who you are, your conventions, your machine). It is small and bounded on purpose.</li>
+<li><strong>Skills</strong> hold <em>procedures</em> (how to do a recurring kind of task). They load only when relevant, so they cost almost nothing until needed.</li>
+<li><strong>Session search</strong> holds <em>everything else</em> — the agent can search old conversations when it needs a detail that wasn't worth memorising.</li>
+<li>The <strong>curator</strong> keeps the skill library tidy: tracks usage, marks idle skills stale, archives them (never deletes), and optionally (off by default) runs an LLM pass to merge overlapping skills.</li>
+</ul>
+<hr />
+<h2 id="3-the-mental-model--how-it-actually-works">3. The mental model — how it actually works</h2>
+<p>If you understand this section, every other feature will make sense.</p>
+<h3 id="31-the-agent-loop">3.1 The agent loop</h3>
+<p>A conversation is a loop:</p>
+<ol>
+<li>Hermes assembles the <strong>system prompt</strong> (who it is, your memory, the skill index, project rules, tool definitions, environment info).</li>
+<li>Your message goes to the <strong>model</strong> (e.g. your <code>main</code> model via the Bremsir LiteLLM endpoint, or Anthropic, or Nous Portal).</li>
+<li>The model replies either with <strong>text</strong> (done) or with <strong>tool calls</strong> ("run <code>ls</code>", "read this file", "search the web for X").</li>
+<li>Hermes executes the tools and feeds the <strong>tool results</strong> back to the model.</li>
+<li>Repeat until the model produces a final answer — or hits <code>agent.max_turns</code> (yours: 150) or you interrupt it.</li>
+</ol>
+<p>During that loop <strong>you stay in control</strong>: dangerous commands get an approval prompt (section 17), long jobs can be interrupted, and progress is streamed as it happens.</p>
+<h3 id="32-what-the-model-sees-on-every-turn">3.2 What the model sees on every turn</h3>
+<p>The system prompt is assembled at the <strong>start of a session</strong> and then kept stable (this is what lets providers cache the prompt and run cheaper/faster). Its layers:</p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Source</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Identity / voice</td>
+<td><code>~/.hermes/SOUL.md</code> + built-in instructions</td>
+<td>Who Hermes is, how direct it should be, standing rules</td>
+</tr>
+<tr>
+<td>Your profile</td>
+<td><code>~/.hermes/memories/USER.md</code></td>
+<td>Who you are, preferences, style</td>
+</tr>
+<tr>
+<td>Agent notes</td>
+<td><code>~/.hermes/memories/MEMORY.md</code></td>
+<td>Environment facts, conventions, lessons</td>
+</tr>
+<tr>
+<td>Skills index</td>
+<td><code>~/.hermes/skills/</code> (names + ≤60-char descriptions)</td>
+<td>What procedures exist; full text is loaded only when used</td>
+</tr>
+<tr>
+<td>Project context</td>
+<td><code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>.hermes.md</code>, <code>.cursorrules</code> in the working directory</td>
+<td>Folder-specific rules (like "save projects to …/Hermes")</td>
+</tr>
+<tr>
+<td>Tool schemas</td>
+<td>Enabled toolsets</td>
+<td>What the model is allowed to call</td>
+</tr>
+<tr>
+<td>Environment</td>
+<td>OS, cwd, date, model, session id (optional), runtime footer</td>
+<td>Where it is and what time it is</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Consequences of the frozen prompt:</strong>
+- Memory you save <em>during</em> a session is written to disk immediately but only shows up in the system prompt <strong>next session</strong> (run <code>/new</code> to see it).
+- Enabling/disabling tools or skills takes effect on <code>/new</code> (or the next session), not mid-conversation.
+- When the conversation gets long, <strong>context compression</strong> kicks in (yours: at 50 % of the context window, compressing down to ~20 %, protecting the first 3 and last 20 messages).</p>
+<h3 id="33-tools--how-it-acts">3.3 Tools — how it acts</h3>
+<p>Tools are functions the model can call. Hermes ships 60+: shell (<code>terminal</code>), file reading/editing (<code>read_file</code>, <code>write_file</code>, <code>patch</code>, <code>search_files</code>), web (<code>web_search</code>, <code>web_extract</code>), browser automation (<code>browser_exec</code>), vision/image generation, memory (<code>memory</code>, <code>session_search</code>, <code>skill_manage</code>), orchestration (<code>todo_list</code>, <code>clarify</code>, <code>execute_code</code>, <code>delegate_task</code>), automation (<code>cronjob_manage</code>), MCP connectors, and more. They are grouped into <strong>toolsets</strong> you can toggle (section 12).</p>
+<p>Tools run in a <strong>terminal backend</strong>: on your Mac by default, or inside Docker, over SSH, or in a cloud sandbox (Modal, Daytona, Vercel Sandbox, …) — see section 12.3.</p>
+<h3 id="34-sessions">3.4 Sessions</h3>
+<p>A <strong>session</strong> is one conversation thread, stored in SQLite (<code>~/.hermes/state.db</code>) with full-text search.</p>
+<ul>
+<li><strong>CLI</strong>: every <code>hermes</code> launch is a new session. <code>hermes -c</code> continues the most recent; <code>hermes --resume &lt;id|title&gt;</code> reopens a specific one.</li>
+<li><strong>Messaging platforms</strong>: each chat is one continuous session that survives restarts — so the agent's "new day" only happens when you send <code>/new</code>. (That matters for memory; see section 10.4.)</li>
+<li><strong>Slash commands</strong> in-session: <code>/new</code> (fresh), <code>/compact</code> (compress now), <code>/branch</code> (fork), <code>/undo</code>, <code>/retry</code>, <code>/title</code>, <code>/status</code>, <code>/goal</code>, <code>/bg</code>, <code>/btw</code>, <code>/queue</code>, <code>/steer</code>, <code>/help</code>.</li>
+<li>The agent can search all past sessions itself via the <code>session_search</code> tool.</li>
+</ul>
+<h3 id="35-the-gateway">3.5 The gateway</h3>
+<p>The <strong>gateway</strong> is a long-running background process that owns:
+- all messaging-platform adapters (Telegram, Discord, iMessage, API server, …),
+- the session store and routing,
+- the <strong>cron scheduler</strong> (routines fire even when no window is open),
+- and — on your Mac — <em>every local agent's sessions</em>. The Desktop app and HTTP clients attach to it rather than each running their own backend.</p>
+<p>On your Mac it is installed as a <strong>launchd service</strong> (<code>~/Library/LaunchAgents/ai.hermes.gateway.plist</code>), auto-starts at login, and auto-restarts on crash. <code>hermes gateway status</code> shows it. Closing the Desktop window does <strong>not</strong> stop it; <code>hermes gateway stop</code> does.</p>
+<p>If the gateway is not running: no messaging bots, no routines, no background sessions. CLI chats still work.</p>
+<h3 id="36-everything-lives-in-the-hermes-home">3.6 Everything lives in the Hermes home</h3>
+<p>One directory holds an agent's whole life. Yours (default agent) is <code>~/.hermes/</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>~/.hermes/config.yaml</code></td>
+<td>All settings (model, tools, approvals, display, plugins, memory limits…)</td>
+</tr>
+<tr>
+<td><code>~/.hermes/.env</code></td>
+<td>Secrets only: API keys, tokens</td>
+</tr>
+<tr>
+<td><code>~/.hermes/auth.json</code></td>
+<td>OAuth tokens and credential pools</td>
+</tr>
+<tr>
+<td><code>~/.hermes/SOUL.md</code></td>
+<td>The agent's personality / standing instructions</td>
+</tr>
+<tr>
+<td><code>~/.hermes/memories/MEMORY.md</code>, <code>USER.md</code></td>
+<td>Curated memory files</td>
+</tr>
+<tr>
+<td><code>~/.hermes/skills/</code></td>
+<td>Skills (bundled, hub-installed, agent-created)</td>
+</tr>
+<tr>
+<td><code>~/.hermes/profiles/&lt;name&gt;/</code></td>
+<td>Named agents — each is a complete copy of this layout</td>
+</tr>
+<tr>
+<td><code>~/.hermes/state.db</code></td>
+<td>Sessions database (SQLite + FTS5)</td>
+</tr>
+<tr>
+<td><code>~/.hermes/sessions/</code></td>
+<td>Routing index, transcripts (<code>*.jsonl</code>), request dumps</td>
+</tr>
+<tr>
+<td><code>~/.hermes/cron/</code></td>
+<td><code>jobs.json</code>, execution ledger, per-job output</td>
+</tr>
+<tr>
+<td><code>~/.hermes/plugins/</code></td>
+<td>Installed plugins</td>
+</tr>
+<tr>
+<td><code>~/.hermes/logs/</code></td>
+<td>Gateway and error logs (<code>hermes logs</code>)</td>
+</tr>
+<tr>
+<td><code>~/.hermes/checkpoints/</code></td>
+<td>Filesystem snapshots for <code>/rollback</code></td>
+</tr>
+<tr>
+<td><code>~/.hermes/cache/</code>, <code>audio_cache/</code></td>
+<td>Scratch and cached media</td>
+</tr>
+<tr>
+<td><code>~/.hermes/skins/</code>, <code>desktop-plugins/</code>, <code>tui-widgets/</code>, <code>pets/</code></td>
+<td>Themes and extensions</td>
+</tr>
+<tr>
+<td><code>~/.hermes/hermes-agent/</code></td>
+<td>The Hermes source/venv (if installed to disk)</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Rule:</strong> never hand-edit <code>config.yaml</code> if you can use <code>hermes config set KEY VALUE</code>. One bad indent can break a live gateway. Never put non-secret settings in <code>.env</code> and never put secrets in <code>config.yaml</code>.</p>
+</blockquote>
+<h3 id="37-agent-vocabulary-at-a-glance">3.7 Agent vocabulary at a glance</h3>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>What it is</th>
+<th>Lifetime</th>
+<th>Isolated context?</th>
+<th>Own memory/skills?</th>
+<th>How to start it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Default agent</strong></td>
+<td>Your main Hermes home (<code>~/.hermes</code>)</td>
+<td>Permanent</td>
+<td>—</td>
+<td>Yes</td>
+<td><code>hermes</code>, Desktop, any bot</td>
+</tr>
+<tr>
+<td><strong>Named agent / profile</strong></td>
+<td>Another Hermes home (<code>~/.hermes/profiles/&lt;name&gt;</code>)</td>
+<td>Permanent</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Desktop → Agents → New agent; <code>hermes profile create</code>; <code>hermes -p &lt;name&gt; chat</code></td>
+</tr>
+<tr>
+<td><strong>Subagent (delegate)</strong></td>
+<td>Child run spawned by a session</td>
+<td>Minutes; dies with the parent</td>
+<td>Yes (separate conversation + terminal)</td>
+<td>No</td>
+<td><code>delegate_task</code> tool (or the model decides)</td>
+</tr>
+<tr>
+<td><strong>Background terminal process</strong></td>
+<td>Shell job launched with <code>background=true</code></td>
+<td>Until it exits / host restarts</td>
+<td>No (same session)</td>
+<td>No</td>
+<td>from the agent's terminal tool</td>
+</tr>
+<tr>
+<td><strong>Spawned Hermes process</strong></td>
+<td>A second <code>hermes</code> CLI process (tmux)</td>
+<td>Hours</td>
+<td>Yes</td>
+<td>Uses its own profile</td>
+<td><code>hermes chat -q ...</code>, tmux</td>
+</tr>
+<tr>
+<td><strong>Routine</strong></td>
+<td>Scheduled prompt / script (cron job)</td>
+<td>Permanent job</td>
+<td>Fresh session each run</td>
+<td>Uses the owning agent's memory/skills</td>
+<td><code>hermes cron create</code>, <code>/cron</code>, natural language</td>
+</tr>
+<tr>
+<td><strong>Kanban worker</strong></td>
+<td>Profile spawned to do one board task</td>
+<td>Task lifetime</td>
+<td>Yes</td>
+<td>Yes</td>
+<td><code>hermes kanban</code> dispatcher</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="4-installation-and-the-surfaces">4. Installation and the surfaces</h2>
+<h3 id="41-ways-to-install">4.1 Ways to install</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Command / route</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Hermes Desktop installer</strong> (recommended for Mac/Windows)</td>
+<td>Download from <a href="https://hermesagent.com">https://hermesagent.com</a></td>
+<td>Installs the Electron app <em>and</em> the CLI + runtime; handles updates</td>
+</tr>
+<tr>
+<td><strong>Shell installer</strong> (Linux / macOS / WSL2)</td>
+<td><code>curl -fsSL https://hermesagent.com/install.sh \\\| bash</code></td>
+<td>CLI-only; bootstraps package manager, Python, deps</td>
+</tr>
+<tr>
+<td><strong>Windows native</strong></td>
+<td><code>iex (irm https://hermesagent.com/install.ps1)</code></td>
+<td>See the Windows native guide</td>
+</tr>
+<tr>
+<td><strong>Docker</strong></td>
+<td>official setup guide</td>
+<td>Runs Hermes in a container; can also use Docker as terminal sandbox</td>
+</tr>
+<tr>
+<td><strong>Nix / NixOS</strong></td>
+<td><code>nix run</code> or the NixOS module</td>
+<td>Declarative; container mode available</td>
+</tr>
+<tr>
+<td><strong>Android (Termux)</strong></td>
+<td>Termux APT guide</td>
+<td>Separate signed repo</td>
+</tr>
+<tr>
+<td><strong>Hermes Cloud</strong></td>
+<td>Portal → create a machine</td>
+<td>Managed hosted instance; Desktop connects to it remotely</td>
+</tr>
+</tbody>
+</table>
+<p>After installing: <code>hermes setup</code> (wizard) or the fast path <code>hermes setup --portal</code> — one OAuth login gives a model <strong>plus</strong> all four Tool Gateway tools (web search, image generation, TTS, cloud browser).</p>
+<h3 id="42-first-run-commands">4.2 First-run commands</h3>
+<pre><code class="language-bash">hermes setup              # interactive wizard: model, terminal, tools, gateway…
+hermes setup --portal     # one OAuth covers model + web search + image gen + TTS + browser
+hermes model              # pick/switching model &amp; provider
+hermes doctor             # health check (dependencies, connectivity, tools, credentials)
+hermes doctor --fix       # auto-fix what can be fixed
+hermes status --full      # summary of every component
+hermes                    # start chat (TUI or CLI, per display.interface)
+hermes chat -q &quot;…&quot;        # one-shot question
+</code></pre>
+<h3 id="43-the-surfaces-every-way-to-talk-to-hermes">4.3 The surfaces (every way to talk to Hermes)</h3>
+<table>
+<thead>
+<tr>
+<th>Surface</th>
+<th>Command</th>
+<th>What it is</th>
+<th>Best for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>CLI (classic REPL)</strong></td>
+<td><code>hermes</code> or <code>hermes --cli</code></td>
+<td>Terminal chat with streaming tool output, slash commands</td>
+<td>Keyboard work, scripting, servers</td>
+</tr>
+<tr>
+<td><strong>Ink TUI</strong></td>
+<td><code>hermes --tui</code> (or <code>display.interface: tui</code>)</td>
+<td>Modern terminal UI: mouse support, docked widgets, overlays</td>
+<td>Long CLI sessions; yours is set to TUI</td>
+</tr>
+<tr>
+<td><strong>Desktop app</strong></td>
+<td><code>hermes desktop</code> / <code>hermes gui</code>; or the installed app</td>
+<td>Native Electron app: streaming chat, session list, ⌘K command palette, drag-and-drop files, side-by-side <strong>preview pane</strong>, file tree, Git diff review, voice, settings, <strong>Agents</strong>, <strong>Routines</strong>, <strong>Library</strong>, <strong>Hermes Market</strong>, host terminal, multi-machine connections</td>
+<td>Everyday use, visual work, managing agents/routines</td>
+</tr>
+<tr>
+<td><strong>Webapp</strong></td>
+<td><code>hermes webapp</code></td>
+<td>The same Desktop workspace served by the gateway in a browser</td>
+<td>Remote access from another computer/tablet</td>
+</tr>
+<tr>
+<td><strong>Web dashboard</strong></td>
+<td><code>hermes dashboard</code></td>
+<td>Legacy admin panel + embedded chat (docs mark it deprecated; Desktop/Webapp replace it)</td>
+<td>Legacy admin tasks</td>
+</tr>
+<tr>
+<td><strong>Messaging gateway</strong></td>
+<td><code>hermes gateway …</code></td>
+<td>Bots on Telegram, Discord, Slack, WhatsApp, Signal, iMessage, Email, Teams, Matrix, SMS, LINE, IRC, Home Assistant, and more</td>
+<td>Chatting with the agent from your phone</td>
+</tr>
+<tr>
+<td><strong>API server</strong></td>
+<td><code>platforms.api_server</code> / <code>hermes proxy</code></td>
+<td>OpenAI-compatible HTTP endpoint backed by Hermes or your OAuth provider</td>
+<td>Other apps/scripts using Hermes as an LLM; Open WebUI</td>
+</tr>
+<tr>
+<td><strong>IDE (ACP)</strong></td>
+<td><code>hermes acp</code></td>
+<td>Agent inside ACP-compatible editors (VS Code, Zed, JetBrains)</td>
+<td>Editor-native workflows</td>
+</tr>
+<tr>
+<td><strong>Mobile</strong></td>
+<td>Hermes Mobile app + gateway</td>
+<td>Connect the phone app (device tools, push, location, calendar…)</td>
+<td>On-the-go</td>
+</tr>
+</tbody>
+</table>
+<h3 id="44-updating-and-backups">4.4 Updating and backups</h3>
+<ul>
+<li><strong>Desktop / packaged installs</strong>: updates arrive through the app / baked release channel; you don't need to run anything.</li>
+<li><strong>Source installs</strong>: <code>hermes update</code> (makes a pre-update backup if configured; stashes local changes).</li>
+<li><strong>Breaks after an update?</strong> <code>hermes doctor</code>, then <code>hermes --safe-mode</code> (disables all customizations: rules, memory, skills, plugins) to isolate.</li>
+<li><strong>Backups</strong>: <code>hermes backup snapshot</code> (config + state), Settings → Backup &amp; Transfer in Desktop, and <code>hermes profile export &lt;name&gt;</code> for a single agent.</li>
+</ul>
+<hr />
+<h2 id="5-your-setup-today--an-audit">5. Your setup today — an audit</h2>
+<p>This is the state of your <strong>Mac's local Hermes install</strong> as checked on 17 Dec 2026.</p>
+<h3 id="51-what-you-have">5.1 What you have</h3>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Your setting</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Version</strong></td>
+<td>Hermes Agent <strong>v1.0.5</strong> (stable)</td>
+<td>CLI at <code>/Users/lonezebra/.local/bin/hermes</code>; Desktop app at <code>/Applications/Hermes Agent.app</code>; Python 3.14.9</td>
+</tr>
+<tr>
+<td><strong>Surfaces</strong></td>
+<td>Desktop app running, CLI, TUI (<code>display.interface: tui</code>). Webapp, dashboard, ACP, API server also available</td>
+<td>Desktop is your main surface</td>
+</tr>
+<tr>
+<td><strong>Model</strong></td>
+<td>provider <code>hp-buddy</code> (Bremsir LiteLLM at <code>https://litellm.tailda18bf.ts.net</code>), model <code>main</code>, <code>api_mode: chat_completions</code>, key from env var <code>HERMES_PROVIDER_BUDDY_E2284DC3_API_KEY</code>. <code>reasoning_effort: high</code>, <code>max_turns: 150</code></td>
+<td>Your primary brain is a custom LiteLLM gateway over your tailnet. The provider also lists <code>main-uncensored</code>, <code>helper</code>, <code>vision</code>, <code>embed</code> models</td>
+</tr>
+<tr>
+<td><strong>Other providers available</strong></td>
+<td>Nous Portal (OAuth), Anthropic, LM Studio (local)</td>
+<td>Good fallback candidates</td>
+</tr>
+<tr>
+<td><strong>Gateway</strong></td>
+<td><strong>Running</strong>, supervised by launchd (<code>ai.hermes.gateway.plist</code>), auto-start at login</td>
+<td>Bots and routines run without the window open</td>
+</tr>
+<tr>
+<td><strong>Gateway platforms</strong></td>
+<td><code>api_server</code> on <code>127.0.0.1:8642</code>; <strong>iMessage via Photon</strong></td>
+<td>API server is on; iMessage bridge is configured</td>
+</tr>
+<tr>
+<td><strong>Terminal backend</strong></td>
+<td><code>local</code>, working directory <code>/Users/lonezebra/Local Documents/Hermes</code>, timeout 180 s</td>
+<td>Agent runs shell commands on your Mac, rooted in your Hermes projects folder</td>
+</tr>
+<tr>
+<td><strong>Approvals</strong></td>
+<td><code>mode: smart</code>; deny patterns for <code>git push --force*</code>, <code>git push -f*</code>, <code>git reset --hard*</code>, <code>rsync *--delete*</code>, <code>*curl*\\|*sh*</code>, <code>scp *</code>; <code>cron_mode: deny</code>; <code>unattended_mode: deny</code>; <code>destructive_slash_confirm: true</code></td>
+<td>Safe-but-smooth: routine commands run, risky ones ask, forbidden ones are refused; scheduled/unattended runs refuse anything needing approval</td>
+</tr>
+<tr>
+<td><strong>Hook</strong></td>
+<td><code>pre_tool_call</code> → <code>/Users/lonezebra/.hermes/hooks/scope_guard.py</code>, fail-closed, 10 s timeout</td>
+<td>A custom guard that can block tool calls outside your allowed scope; if it errors, the call is blocked</td>
+</tr>
+<tr>
+<td><strong>Checkpoints</strong></td>
+<td>Enabled</td>
+<td>Filesystem snapshots available for <code>/rollback</code></td>
+</tr>
+<tr>
+<td><strong>Memory</strong></td>
+<td>Enabled: <code>MEMORY.md</code> (0 / 2,200 chars), <code>USER.md</code> (567 / 1,375 chars — you have a user profile). Nudge every 10 turns; no write-approval gate</td>
+<td>Built-in memory active; no external provider</td>
+</tr>
+<tr>
+<td><strong>Skills</strong></td>
+<td><strong>15 enabled</strong> — 12 builtin, 3 local, 0 hub-installed. Extra skill directory: <code>/Users/lonezebra/.hermeslink/hermes-skills</code></td>
+<td>See the list below</td>
+</tr>
+<tr>
+<td><strong>Named agents</strong></td>
+<td><strong>None yet</strong> — only <code>default</code> profile</td>
+<td><code>~/.hermes/profiles/</code> does not exist yet</td>
+</tr>
+<tr>
+<td><strong>Routines</strong></td>
+<td><strong>0 jobs</strong></td>
+<td><code>hermes cron list</code> → empty</td>
+</tr>
+<tr>
+<td><strong>Plugins enabled</strong></td>
+<td>12: <code>blender</code>, <code>disk-cleanup</code>, <code>google</code>, <code>google_chat-platform</code>, <code>hermes-browser-extension</code>, <code>hermes-mobile-app-connector</code>, <code>hermes-security</code>, <code>memory-wiki</code>, <code>photon</code>, <code>qqbot</code>, <code>rea</code>, <code>weixin</code></td>
+<td>Adds tools/channels beyond core</td>
+</tr>
+<tr>
+<td><strong>Voice / STT</strong></td>
+<td>STT enabled, local Whisper model <code>base</code>; voice chat mode "chained"</td>
+<td>Voice messages auto-transcribe; <code>/voice on</code> to talk</td>
+</tr>
+<tr>
+<td><strong>Display</strong></td>
+<td>TUI interface, streaming on, reasoning shown, cost shown, timestamps on, runtime footer on</td>
+<td>Informative terminal output</td>
+</tr>
+<tr>
+<td><strong>Compression</strong></td>
+<td>On, threshold 0.50, target 20 %, protect first 3 / last 20 messages</td>
+<td>Long sessions compress automatically</td>
+</tr>
+<tr>
+<td><strong>Browser</strong></td>
+<td>inactivity timeout 120 s; default headless Chromium</td>
+<td><code>browser_exec</code> automation available</td>
+</tr>
+<tr>
+<td><strong>Code execution</strong></td>
+<td><code>execute_code</code>: 300 s timeout, 50 tool calls per script</td>
+<td>Programmatic multi-step tool pipelines</td>
+</tr>
+<tr>
+<td><strong>SOUL.md</strong></td>
+<td>A custom "be direct, no filler, plain claims, depth is earned" persona</td>
+<td>Shapes every session</td>
+</tr>
+<tr>
+<td><strong>Project context</strong></td>
+<td><code>AGENTS.md</code> in <code>~/Local Documents/Hermes</code> with your standing "save every project here" rule</td>
+<td>Any session rooted in that folder reads it</td>
+</tr>
+<tr>
+<td><strong>Hooks auto-accept</strong></td>
+<td>Off</td>
+<td>Hook changes need your confirmation</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Your 15 skills</strong></p>
+<ul>
+<li>Builtin (12): <code>email-inbox-triage</code>, <code>document-to-action-items</code>, <code>meeting-action-items</code>, <code>microsoft-office</code>, <code>pdf</code>, <code>product-price-monitor</code>, <code>weekly-review-planning</code>, <code>competitor-news-monitor</code>, <code>grounded-citations</code>, <code>github</code>, <code>plan</code> (note: <code>/plan</code> is a built-in command, so invoke with <code>/skill plan</code>), <code>blocked-page-recovery</code></li>
+<li>Local (3): <code>hermes-organization-guide</code> (your file-organization conventions), <code>project-status-automation-system</code> (Google Chat + LM Studio + Sheets automation), <code>hermes-link</code> (external dir; HermesPilot mobile companion)</li>
+</ul>
+<blockquote>
+<p><strong>Note on <code>plan</code>:</strong> the skill named <code>plan</code> collides with the built-in <code>/plan</code> command, so the slash shortcut is <code>/skill plan</code>. It is still in the skills index the model sees.</p>
+</blockquote>
+<h3 id="52-what-i-changed-during-this-session">5.2 What I changed during this session</h3>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Why</th>
+<th>Verified</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hermes config set network.force_ipv4 true</code></td>
+<td><code>hermes doctor</code> reported a <strong>dead IPv6 route</strong> (every IPv6-first connection stalled 2 s before falling back). This was the only doctor issue.</td>
+<td><code>hermes doctor</code> now reports <strong>0 issues</strong>; config reads back <code>true</code></td>
+</tr>
+<tr>
+<td><code>hermes skills list</code> (initialised the Skills Hub directory)</td>
+<td>Doctor warned the Hub directory wasn't initialised. Running a list command creates it.</td>
+<td>Lists 15 enabled skills, 0 hub-installed</td>
+</tr>
+</tbody>
+</table>
+<h3 id="53-whats-optional--missing-all-covered-in-section-20">5.3 What's optional / missing (all covered in section 20)</h3>
+<ul>
+<li>A <strong>fallback provider chain</strong> (<code>hermes fallback add</code>) in case the LiteLLM endpoint is down.</li>
+<li><strong>Named agents</strong> to specialise (researcher, writer, ops, inbox, etc.).</li>
+<li>A <strong>first routine</strong> (morning brief, inbox triage, weekly review…).</li>
+<li>More messaging channels if you want to reach Hermes from Telegram/Discord — iMessage and the API server are already live.</li>
+<li><strong>Backups</strong> (<code>hermes backup snapshot</code>) and possibly a Nous Portal sign-in for portability/unattended OAuth.</li>
+<li><strong>Voice</strong> and <strong>wake word</strong>, if you want hands-free use.</li>
+<li>Themes/skins, pets, desktop plugins — cosmetic or power-user extras.</li>
+</ul>
+<hr />
+<h2 id="6-models-providers-and-credentials">6. Models, providers and credentials</h2>
+<h3 id="61-two-kinds-of-model-slots">6.1 Two kinds of model slots</h3>
+<ul>
+<li><strong>Main model</strong> — the one that runs your conversation loop and most subagents. Set by <code>model.default</code> + <code>model.provider</code> in <code>config.yaml</code>.</li>
+<li><strong>Auxiliary models</strong> — smaller/cheaper models used for background chores: summarising long sessions, the memory/skill review pass, curator consolidation, title generation, vision helpers, etc. They default sensibly and can be overridden (<code>auxiliary:</code> section).</li>
+</ul>
+<h3 id="62-providers">6.2 Providers</h3>
+<p>Hermes ships 35+ provider profiles. The common ones:</p>
+<table>
+<thead>
+<tr>
+<th>Provider</th>
+<th>Auth</th>
+<th>Env var / command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Nous Portal</strong></td>
+<td>OAuth device code</td>
+<td><code>hermes auth add nous</code> (or <code>NOUS_API_KEY</code>); <code>hermes setup --portal</code></td>
+</tr>
+<tr>
+<td><strong>OpenRouter</strong></td>
+<td>API key</td>
+<td><code>OPENROUTER_API_KEY</code></td>
+</tr>
+<tr>
+<td><strong>Anthropic</strong></td>
+<td>API key or Claude OAuth</td>
+<td><code>ANTHROPIC_API_KEY</code> / <code>CLAUDE_CODE_OAUTH_TOKEN</code></td>
+</tr>
+<tr>
+<td><strong>OpenAI / Codex</strong></td>
+<td>API key or OAuth</td>
+<td><code>OPENAI_API_KEY</code> / <code>hermes auth add openai-codex</code></td>
+</tr>
+<tr>
+<td><strong>Google Gemini / Vertex</strong></td>
+<td>API key / OAuth / service account</td>
+<td><code>GOOGLE_API_KEY</code> or <code>GEMINI_API_KEY</code></td>
+</tr>
+<tr>
+<td><strong>xAI (Grok)</strong></td>
+<td>API key or SuperGrok OAuth</td>
+<td><code>XAI_API_KEY</code></td>
+</tr>
+<tr>
+<td><strong>DeepSeek</strong></td>
+<td>API key</td>
+<td><code>DEEPSEEK_API_KEY</code></td>
+</tr>
+<tr>
+<td><strong>Mistral, Groq, Together, Fireworks, DeepInfra, HuggingFace, …</strong></td>
+<td>API key</td>
+<td><code>&lt;NAME&gt;_API_KEY</code></td>
+</tr>
+<tr>
+<td><strong>Local (LM Studio, Ollama, vLLM)</strong></td>
+<td>none / local</td>
+<td><code>hermes model</code> → local, or a <code>custom</code> provider with <code>base_url</code></td>
+</tr>
+<tr>
+<td><strong>Custom OpenAI-compatible</strong></td>
+<td>whatever it needs</td>
+<td><code>providers:</code> block in <code>config.yaml</code> with <code>base_url</code>, <code>api_mode</code>, <code>api_key</code>/<code>key_env</code> — this is how your <code>hp-buddy</code> works</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Nous Portal</strong> is the least-friction option: one subscription and OAuth covers 300+ frontier models <strong>and</strong> the <strong>Tool Gateway</strong> (web search, image generation, TTS, cloud browser) with no separate API keys, and OAuth refresh is automatic — which makes it the best fit for unattended routine runs.</p>
+<h3 id="63-choosing-and-switching-models">6.3 Choosing and switching models</h3>
+<pre><code class="language-bash">hermes model                          # interactive picker (provider + model)
+hermes setup model                    # setup wizard for the model section
+/model                                # in-session: switch for THIS session only
+/model claude-sonnet-4.6 --global     # persist as default
+/model my-alias                       # use a user-defined alias
+hermes config set model.default &lt;m&gt;   # direct config
+hermes config set model.provider &lt;p&gt;
+</code></pre>
+<p><strong>Aliases</strong> make switching quick. Built-ins resolve against the active provider: <code>sonnet</code>, <code>opus</code>, <code>haiku</code>, <code>claude</code>, <code>gpt5</code>, <code>gpt</code>, <code>codex</code>, <code>o3</code>, <code>o4</code>, <code>gemini</code>, <code>deepseek</code>, <code>grok</code>, <code>llama</code>, <code>qwen</code>, <code>minimax</code>, <code>nemotron</code>, <code>kimi</code>, <code>glm</code>, etc. You can define your own (<code>model_aliases:</code> in config, or <code>hermes config set model.aliases.fav openrouter/anthropic/claude-sonnet-4.6</code>).</p>
+<p><strong>Reasoning effort</strong>: <code>agent.reasoning_effort</code> (yours: <code>high</code>). In-session: <code>/reasoning high|medium|low|none|show|hide</code>. Ranges up to <code>xhigh|max|ultra</code>. Models that don't support a level clamp or ignore it.</p>
+<h3 id="64-fallbacks-and-credential-pools">6.4 Fallbacks and credential pools</h3>
+<pre><code class="language-bash">hermes fallback list
+hermes fallback add          # add a backup provider/model used when the primary fails
+hermes fallback remove
+hermes auth                  # interactive credential manager
+hermes auth add anthropic    # add OAuth or API key credential
+hermes auth list             # show credentials and pools
+hermes auth status
+</code></pre>
+<ul>
+<li><strong>Fallback chain</strong> — if the primary provider errors out (rate limit, outage), Hermes tries the next one. Strongly recommended for reliability, especially for routines.</li>
+<li><strong>Credential pools</strong> — add multiple keys/OAuth accounts per provider; Hermes rotates them automatically and skips exhausted ones.</li>
+</ul>
+<h3 id="65-your-provider-situation-in-plain-terms">6.5 Your provider situation in plain terms</h3>
+<p>Your primary model is <strong><code>main</code> served by <code>hp-buddy</code></strong> — a LiteLLM gateway at <code>https://litellm.tailda18bf.ts.net</code> reachable over Tailscale. That means <strong>Hermes only works while the tailnet + LiteLLM are reachable</strong>. If that machine sleeps or Tailscale drops, every call fails. So:</p>
+<ol>
+<li>Add a <strong>fallback</strong> to something always-on (Anthropic, or Nous Portal, or local LM Studio when the Mac is on). Example: <code>hermes fallback add</code> and pick Anthropic/Nous.</li>
+<li>Keep <strong>Nous Portal</strong> signed in as a backstop for web/image/TTS/browser tools too.</li>
+<li>Local <strong>LM Studio</strong> is a good offline fallback for small tasks, not for your main loop (speed/quality).</li>
+</ol>
+<hr />
+<h2 id="7-configuration">7. Configuration</h2>
+<h3 id="71-the-two-files">7.1 The two files</h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Contains</th>
+<th>Edit with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>~/.hermes/config.yaml</code></td>
+<td><strong>All settings</strong> — model, tools, approvals, display, plugins, memory limits, hooks, platforms</td>
+<td><code>hermes config set KEY VALUE</code>, <code>hermes config edit</code></td>
+</tr>
+<tr>
+<td><code>~/.hermes/.env</code></td>
+<td><strong>Secrets only</strong> — API keys, tokens, passwords</td>
+<td><code>hermes config env-path</code> to locate; edit as text; <code>/reload</code> to reload into a live session</td>
+</tr>
+</tbody>
+</table>
+<p>Rules that never bend: <strong>no secrets in <code>config.yaml</code>; no settings in <code>.env</code>; don't hand-edit <code>config.yaml</code>.</strong></p>
+<h3 id="72-config-commands">7.2 Config commands</h3>
+<pre><code class="language-bash">hermes config show                 # print effective config
+hermes config get SECTION.KEY      # read one key
+hermes config set SECTION.KEY VAL  # write one key (safe, validated)
+hermes config unset SECTION.KEY
+hermes config edit                 # open in $EDITOR
+hermes config check                # list sections missing from an older config
+hermes config migrate              # upgrade an old config
+hermes config path | env-path      # where the files are
+</code></pre>
+<h3 id="73-the-sections-that-matter-most">7.3 The sections that matter most</h3>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Key settings</th>
+<th>What they control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>model</code></td>
+<td><code>default</code>, <code>provider</code>, <code>base_url</code>, <code>api_mode</code>, <code>key_env</code>, <code>aliases</code></td>
+<td>Main model and custom providers</td>
+</tr>
+<tr>
+<td><code>providers</code></td>
+<td>named custom providers (<code>hp-buddy</code>, …)</td>
+<td>Endpoints for OpenAI-compatible services</td>
+</tr>
+<tr>
+<td><code>agent</code></td>
+<td><code>max_turns</code> (150 yours), <code>reasoning_effort</code>, <code>personalities</code>, <code>verbose</code></td>
+<td>Loop limits, thinking level, personas</td>
+</tr>
+<tr>
+<td><code>terminal</code></td>
+<td><code>backend</code> (local/docker/ssh/…), <code>cwd</code>, <code>timeout</code>, <code>container_*</code></td>
+<td>Where and how shell commands run</td>
+</tr>
+<tr>
+<td><code>compression</code></td>
+<td><code>enabled</code>, <code>threshold</code> (0.5), <code>target_ratio</code> (0.2), <code>protect_last_n</code> (20), <code>protect_first_n</code> (3)</td>
+<td>When and how the context is compressed</td>
+</tr>
+<tr>
+<td><code>display</code></td>
+<td><code>interface</code> (tui/cli), <code>skin</code>, <code>show_reasoning</code>, <code>show_cost</code>, <code>timestamps</code>, <code>runtime_footer</code>, <code>streaming</code>, <code>busy_input_mode</code></td>
+<td>The look and feel of CLI/TUI</td>
+</tr>
+<tr>
+<td><code>approvals</code></td>
+<td><code>mode</code> (smart/manual/off), <code>deny</code>, <code>cron_mode</code>, <code>unattended_mode</code>, <code>timeout</code></td>
+<td>What needs your permission (section 17)</td>
+</tr>
+<tr>
+<td><code>memory</code></td>
+<td><code>memory_enabled</code>, <code>user_profile_enabled</code>, <code>memory_char_limit</code> (2200), <code>user_char_limit</code> (1375), <code>nudge_interval</code>, <code>write_approval</code></td>
+<td>Memory behaviour</td>
+</tr>
+<tr>
+<td><code>skills</code></td>
+<td><code>external_dirs</code>, <code>creation_nudge_interval</code>, <code>write_approval</code>, <code>index_desc_limit</code></td>
+<td>Skill discovery and creation</td>
+</tr>
+<tr>
+<td><code>delegation</code></td>
+<td><code>model</code>, <code>provider</code>, <code>max_concurrent_children</code> (10), <code>max_iterations</code> (50), <code>max_spawn_depth</code> (1)</td>
+<td>Subagent limits</td>
+</tr>
+<tr>
+<td><code>cron</code></td>
+<td><code>model</code>, <code>preflight</code>, <code>max_parallel_jobs</code>, <code>output_retention</code></td>
+<td>Routine defaults</td>
+</tr>
+<tr>
+<td><code>curator</code></td>
+<td><code>enabled</code>, <code>interval_hours</code>, <code>stale_after_days</code>, <code>archive_after_days</code>, <code>consolidate</code></td>
+<td>Skill-library maintenance</td>
+</tr>
+<tr>
+<td><code>stt</code> / <code>tts</code> / <code>voice</code></td>
+<td><code>enabled</code>, <code>provider</code>, <code>model</code></td>
+<td>Speech-to-text / text-to-speech / voice chat</td>
+</tr>
+<tr>
+<td><code>browser</code></td>
+<td><code>headed</code>, <code>engine</code>, <code>executable_path</code>, <code>user_data_dir</code>, <code>cloud_provider</code>, <code>cdp_url</code></td>
+<td>Browser automation</td>
+</tr>
+<tr>
+<td><code>security</code></td>
+<td><code>redact_secrets</code>, <code>website_blocklist</code></td>
+<td>Secret masking, blocked sites</td>
+</tr>
+<tr>
+<td><code>checkpoints</code></td>
+<td><code>enabled</code>, <code>max_snapshots</code> (50)</td>
+<td><code>/rollback</code> snapshots</td>
+</tr>
+<tr>
+<td><code>hooks</code></td>
+<td><code>pre_tool_call</code>, event hooks</td>
+<td>Custom scripts at lifecycle points</td>
+</tr>
+<tr>
+<td><code>plugins</code></td>
+<td><code>enabled</code>, <code>disabled</code></td>
+<td>Which plugins load</td>
+</tr>
+<tr>
+<td><code>platforms</code></td>
+<td>per-platform settings (e.g. <code>api_server</code> host/port/key)</td>
+<td>Messaging adapters</td>
+</tr>
+<tr>
+<td><code>platform_toolsets</code></td>
+<td>toolsets per surface (<code>hermes-cli</code>, <code>hermes-telegram</code>, …)</td>
+<td>Which tools each platform gets</td>
+</tr>
+<tr>
+<td><code>session_reset</code></td>
+<td><code>mode</code>, <code>idle_minutes</code>, <code>at_hour</code></td>
+<td>Automatic session resets (yours: <code>none</code>)</td>
+</tr>
+<tr>
+<td><code>network</code></td>
+<td><code>force_ipv4</code></td>
+<td>Network quirks (you just set <code>true</code>)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="74-profiles-and-hermes_home">7.4 Profiles and <code>HERMES_HOME</code></h3>
+<p>Every Hermes process resolves its home from <strong><code>$HERMES_HOME</code></strong> if set, otherwise <code>~/.hermes</code>. A <strong>profile</strong> is simply <code>~/.hermes/profiles/&lt;name&gt;/</code> with the same layout inside. <code>hermes -p &lt;name&gt; …</code> sets <code>HERMES_HOME</code> to that folder for that run. Never hard-code <code>~/.hermes</code> in scripts — check <code>$HERMES_HOME</code>.</p>
+<hr />
+<h2 id="8-agents--the-full-story">8. Agents — the full story</h2>
+<p>"Agent" is used for three different things in Hermes. This section separates them clearly, because they solve different problems.</p>
+<h3 id="81-the-three-meanings">8.1 The three meanings</h3>
+<table>
+<thead>
+<tr>
+<th>Meaning</th>
+<th>Example</th>
+<th>Think of it as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>The Hermes agent</strong></td>
+<td>the default assistant in your CLI/Desktop/Telegram</td>
+<td>The worker</td>
+</tr>
+<tr>
+<td><strong>Named agent (profile)</strong></td>
+<td>"Researcher", "Newsletter Editor", "Inbox Triage" in the Agents sidebar</td>
+<td>A <em>permanent colleague</em> with its own desk, tools, memory and phone number</td>
+</tr>
+<tr>
+<td><strong>Subagent (delegate)</strong></td>
+<td>a helper the agent spawns for one research task inside a conversation</td>
+<td>A <em>temporary intern</em> for one job</td>
+</tr>
+</tbody>
+</table>
+<h3 id="82-the-default-agent">8.2 The default agent</h3>
+<p>Your <code>default</code> profile (<code>~/.hermes</code>) is what you use when you type <code>hermes</code>, open the Desktop chat with no agent selected, or message your bot. It is the agent that already has your model, 15 skills, memory, plugins, approvals and gateway.</p>
+<h3 id="83-named-agents-profiles--permanent-specialists">8.3 Named agents (profiles) — permanent specialists</h3>
+<p><strong>What an agent actually is:</strong> an isolated Hermes home. There is no new primitive: <code>~/.hermes/profiles/&lt;name&gt;/</code> contains its own <code>config.yaml</code>, <code>.env</code>, <code>auth.json</code>, <code>memories/</code>, <code>skills/</code>, <code>state.db</code>, <code>cron/</code>, <code>plugins/</code>. Everything in this guide applies to each agent separately.</p>
+<p>Because of that isolation, every agent can have:
+- its <strong>own model/provider</strong> (e.g. Researcher on Anthropic, Newsletter on Nous Portal, Coder on local LM Studio),
+- its <strong>own SOUL.md</strong> (persona, role, standing instructions),
+- its <strong>own memory</strong> (what it has learned about its domain),
+- its <strong>own skills</strong> (only the procedures it needs),
+- its <strong>own credentials</strong> (each agent has its own key store),
+- its <strong>own routines</strong> (scheduled jobs that run as it),
+- its <strong>own chat history</strong> and its <strong>own permanent "Bot Chat"</strong>.</p>
+<p><strong>Creating an agent</strong></p>
+<p><em>In the Desktop app / Webapp</em> — open <strong>Agents</strong> (left rail or the Agents section of the Chats sidebar) → <strong>New agent</strong> (or <strong>+</strong> beside your machine):
+- <strong>Quick fields:</strong> Name, Title, Description → agent created in seconds; it introduces itself as the first message of its new Bot Chat.
+- <strong>Advanced</strong> opens the full capabilities surface:
+  - <strong>Clone from agent</strong> — start from another agent's config, skills, SOUL and memory; or <strong>Fresh agent</strong>; or <strong>Create empty</strong> (no bundled skills).
+  - <strong>Model &amp; provider pin</strong> — give this agent its own brain; leave unset to inherit.
+  - <strong>Custom SOUL.md</strong> — persona and standing instructions.
+  - <strong>Per-skill, per-toolset, per-MCP-server enablement</strong> — tick exactly what this specialist needs.
+  - <strong>Copy API keys from the main agent</strong> (default on) — static API keys are copied; single-use OAuth logins are <strong>not</strong> copied (sign the agent in itself with <code>hermes -p &lt;name&gt; auth add &lt;provider&gt;</code>).
+  - <strong>Create on</strong> (when multiple machines are connected) — pick which machine hosts the agent.</p>
+<p><em>From the CLI</em></p>
+<pre><code class="language-bash">hermes profile create research                 # fresh agent
+hermes profile create writer --clone           # clone the default agent's config/skills/SOUL/memory
+hermes profile create coder --clone-all        # clone everything possible
+hermes profile create ops --no-skills          # empty skill set
+hermes profile list                            # list agents (◆ = active)
+hermes -p research chat                        # chat as that agent
+hermes profile use research                    # make it the default for this shell
+hermes profile show research
+hermes profile rename old new
+hermes profile delete research
+hermes profile export research &gt; research.hermes   # share a whole agent
+hermes profile import research.hermes
+</code></pre>
+<p>(<code>--clone-from &lt;agent&gt;</code> clones a specific agent; <code>hermes profile alias</code> gives an agent a short alias.)</p>
+<p><strong>The Bot Chat — one permanent conversation per agent</strong></p>
+<ul>
+<li>Every agent gets a canonical, pinned <strong>Bot Chat</strong> the moment it's born. Clicking the agent always reopens that same conversation.</li>
+<li>Inside a Bot Chat, <code>/new</code> and <code>/reset</code> are <strong>rerouted to <code>/compact</code></strong> — fresh working context, same relationship. (Ordinary side sessions on the same agent keep full <code>/new</code> freedom.)</li>
+<li><strong>Archiving</strong> a Bot Chat retires it; the next click starts a fresh conversation that becomes the new canonical chat. The archived one is kept in the DB but hidden.</li>
+<li>Right-click (or ⋯ menu) → <strong>Open recent session</strong> jumps to the agent's most recently active ordinary conversation (a cron run, a delegated job, a side thread).</li>
+</ul>
+<p><strong>Organising the roster (Agents view)</strong></p>
+<ul>
+<li><strong>Sections</strong> — folders you create (Clients, Team, …) as a second axis beside the automatic per-machine grouping: right-click → <strong>Move to section</strong> → <strong>New section…</strong>; rename/reorder/delete from the heading; deleting a section never deletes agents (they go back to Unassigned).</li>
+<li><strong>Hiding</strong> — display-only: <code>@mentions</code> still resolve, group memberships stay, routines keep running. Hidden agents sit in a collapsible drawer.</li>
+<li><strong>Activity marks</strong> — live status on agent cards; the "Active now" filter includes whoever owns the focused turn, wrote in the last 90 s, or has a recent worker heartbeat.</li>
+<li><strong>Search</strong> filters the roster as you type.</li>
+</ul>
+<p><strong>Group chats, @mentions and agent-to-agent messaging</strong></p>
+<ul>
+<li>Create a <strong>Group chat</strong> with several agents; in the composer, <code>@AgentName</code> routes a message to that agent; agents can also talk to each other directly (agent-to-agent DMs).</li>
+<li>In a group, each member keeps its own memory/skills/model; the group is a shared conversation surface.</li>
+<li>Across machines: cross-machine agent-to-agent DMs via the client relay need a Desktop window or Webapp tab connected; <code>hermes peer</code> is the always-on headless alternative.</li>
+<li>In the Webapp, Agents/group chats/<code>@mentions</code>/Routines behave like native Desktop.</li>
+</ul>
+<p><strong>How many agents run at once (important)</strong></p>
+<ul>
+<li>Desktop does <strong>not</strong> run a backend per agent. <strong>One gateway per host</strong> owns every local agent's sessions; opening an agent just attaches to that gateway. There is no "slot limit" and no idle reaper.</li>
+<li><strong>The gateway's lifetime is independent of Desktop windows.</strong> Quitting Desktop forgets the connection but never stops the gateway — so bots, routines and in-flight turns keep running. Stop it deliberately with <code>hermes gateway stop</code>.</li>
+<li>An agent marked <code>gateway.standalone: true</code> keeps a gateway of its own (for isolation or a different environment).</li>
+<li>Agents on <strong>remote machines / SSH hosts / Hermes Cloud</strong> are separate hosts with their own gateways.</li>
+<li>Agent <strong>routines</strong> show up in <code>hermes cron list</code> as <code>[bot:&lt;name&gt;] …</code> and run as that agent (its model, memory, skills).</li>
+</ul>
+<p><strong>CLI parity</strong></p>
+<table>
+<thead>
+<tr>
+<th>In the Agents view</th>
+<th>From a shell</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chat with an agent</td>
+<td><code>hermes -p &lt;bot&gt; chat</code></td>
+</tr>
+<tr>
+<td>Agent's files, skills, memory</td>
+<td><code>~/.hermes/profiles/&lt;bot&gt;/</code></td>
+</tr>
+<tr>
+<td>Its routines</td>
+<td><code>hermes cron list</code></td>
+</tr>
+<tr>
+<td>Create / inspect agents</td>
+<td><code>hermes profile create</code>, <code>hermes profile list</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Sharing agents</strong> — an <strong>agent distribution</strong> packages a whole agent (personality, skills, cron jobs, MCP connections, config) as a git repo; anyone can install it with one command and updates keep their own memories/sessions/keys. <code>hermes profile export/import</code> covers the simple case.</p>
+<h3 id="84-subagents--delegation-inside-a-conversation">8.4 Subagents — delegation inside a conversation</h3>
+<p>The <code>delegate_task</code> tool spawns <strong>isolated child agents</strong> for you (or the model decides to use it). Each child gets its own conversation, its own terminal session, a subset of the parent's tools, and only returns a final summary.</p>
+<pre><code>delegate_task(
+    goal=&quot;Research X and summarise the 5 most important findings&quot;,
+    context=&quot;…everything the child needs, it knows nothing of this conversation…&quot;,
+    images=[&quot;/path/to/screenshot.png&quot;],          # optional: images the child must see
+    output_schema={...}                           # optional: JSON Schema for the final answer
+)
+</code></pre>
+<ul>
+<li><strong>Batch mode:</strong> <code>tasks=[{goal, …}, {goal, …}]</code> runs children <strong>in parallel</strong>, capped by <code>delegation.max_concurrent_children</code> (default 10).</li>
+<li><strong>Background:</strong> a top-level call in an interactive session returns a handle immediately and the result arrives as a new message later. One-shot runs, cron jobs, Kanban workers and stateless API requests wait for their children inline.</li>
+<li><strong>Nesting:</strong> a child may itself delegate only if depth stays under <code>delegation.max_spawn_depth</code> (default 1 = flat, so children cannot delegate).</li>
+<li><strong>Not durable:</strong> if the parent process exits, background children are lost. Use a <strong>routine</strong> for work that must outlive the process.</li>
+<li><strong>Children cannot</strong>: ask you clarifying questions, delegate, write memory, or create cron jobs. (They return findings; the parent applies changes.)</li>
+<li><strong>Cost/limits:</strong> <code>delegation.max_iterations</code> (50). <code>delegation.model</code>/<code>provider</code> can make children cheaper than the parent.</li>
+</ul>
+<p><strong>When to use it:</strong> reasoning-heavy subtasks, work that would flood the main context (big extractions, long research), and independent parallel workstreams (research 5 topics at once).
+<strong>When not to:</strong> mechanical multi-step work with no reasoning (use <code>execute_code</code>), a single tool call, or anything needing your input mid-way.</p>
+<p>Check what's running with <code>/agents</code> (alias <code>/tasks</code>). You can also point delegation at named agents or specific models via a <em>delegation provider plugin</em> (e.g. "run this task as the Researcher agent").</p>
+<h3 id="85-spawning-separate-hermes-processes">8.5 Spawning separate Hermes processes</h3>
+<p>For <strong>long autonomous missions</strong> or <strong>interactive parallel agents</strong>, start extra <code>hermes</code> processes instead of delegating. They are fully independent (own process, tools, environment).</p>
+<pre><code class="language-bash"># Fire-and-forget one-shot (no PTY needed)
+hermes chat -q &quot;Research GRPO papers and write a summary to ~/research/grpo.md&quot;
+
+# Interactive session in tmux (worktree mode = isolated git branch)
+tmux new-session -d -s agent1 -x 120 -y 40 'hermes -w'
+# then send keys to it once the ❯ prompt appears
+
+# Resume
+hermes --continue            # most recent session
+hermes --resume &lt;session-id&gt; # specific session
+</code></pre>
+<p>Use <code>-w</code> / <code>--worktree</code> when several agents edit the same repository: each gets its own git worktree, so there are no conflicts.</p>
+<h3 id="86-kanban--the-multi-agent-work-board">8.6 Kanban — the multi-agent work board</h3>
+<p>A durable SQLite-backed task board for coordinating several agents/profiles:</p>
+<pre><code class="language-bash">hermes kanban init
+hermes kanban create &quot;Research competitors and draft a brief&quot; --assign researcher
+hermes kanban list            # (alias: ls)
+hermes kanban show &lt;id&gt;
+hermes kanban comment &lt;id&gt; &quot;…&quot;
+hermes kanban complete &lt;id&gt;
+hermes kanban block &lt;id&gt; | unblock &lt;id&gt;
+hermes kanban assign &lt;id&gt; &lt;profile&gt;
+hermes kanban link &lt;a&gt; &lt;b&gt;
+hermes kanban dispatch        # run the dispatcher now
+</code></pre>
+<ul>
+<li>The <strong>dispatcher</strong> normally runs inside the gateway (<code>kanban.dispatch_in_gateway: true</code>): it reclaims stale claims, promotes ready tasks, claims atomically, and spawns the assigned profile as a worker. A task is auto-blocked after <code>failure_limit</code> (default 2) spawn failures.</li>
+<li>Workers get a focused <code>kanban_*</code> toolset (show/complete/block/heartbeat/comment/create/link), gated by being a dispatcher-spawned worker. Normal sessions see no kanban tools unless enabled.</li>
+<li>The <strong>board is the hard boundary</strong> (workers are pinned to <code>HERMES_KANBAN_BOARD</code>); a "tenant" is a soft namespace for workspace/memory isolation.</li>
+</ul>
+<p>Use it when you want a queue of tasks that outlives conversations and is worked by specialist agents.</p>
+<h3 id="87-choosing-the-right-mechanism">8.7 Choosing the right mechanism</h3>
+<table>
+<thead>
+<tr>
+<th>You want…</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A permanent specialist with its own persona, model, memory, chat</td>
+<td><strong>Named agent</strong> (Desktop → Agents → New agent)</td>
+</tr>
+<tr>
+<td>One-off parallel research / analysis inside a conversation</td>
+<td><strong>Subagent</strong> (<code>delegate_task</code>)</td>
+</tr>
+<tr>
+<td>A task that repeats on a schedule</td>
+<td><strong>Routine</strong> (cron)</td>
+</tr>
+<tr>
+<td>A task that must survive restarts and be run by a specific agent</td>
+<td><strong>Routine</strong> with <code>--workdir</code>/skills, or <strong>Kanban</strong></td>
+</tr>
+<tr>
+<td>A long autonomous mission with full control</td>
+<td><strong>Spawned <code>hermes</code> process</strong> (<code>hermes chat -q</code>, tmux, <code>-w</code>)</td>
+</tr>
+<tr>
+<td>Several agents editing the same repo safely</td>
+<td>Spawned processes with <strong><code>-w</code> worktrees</strong></td>
+</tr>
+<tr>
+<td>A queue of tasks with assignment and retries</td>
+<td><strong>Kanban</strong></td>
+</tr>
+<tr>
+<td>A quick side question without derailing the main thread</td>
+<td><code>/btw &lt;question&gt;</code></td>
+</tr>
+<tr>
+<td>A long-running job in a separate session</td>
+<td><code>/bg &lt;prompt&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="88-agent-recipes-starting-points">8.8 Agent recipes (starting points)</h3>
+<ol>
+<li><strong>Researcher</strong> — model: strong reasoning (Anthropic/Nous); skills: <code>grounded-citations</code>, <code>arxiv</code> (if installed), <code>blocked-page-recovery</code>; toolsets: web, browser, file, delegation; SOUL: "You produce cited research briefs; every claim carries a source; end with an open-questions list." Routine: "Every Monday 8am, scan the last week's arXiv/industry news on <topic> and deliver a brief."</li>
+<li><strong>Newsletter Editor</strong> — clone from default; skills: your newsletter skill; tools: file, pdf, microsoft-office, web; SOUL: house style. Routine: "1st of the month, draft the newsletter from the outline in ~/…/fmd-newsletter."</li>
+<li><strong>Inbox Triage</strong> — skills: <code>email-inbox-triage</code>, <code>meeting-action-items</code>, <code>document-to-action-items</code>; tools: email/himalaya, calendar, file; routines at 7:30 and 17:00.</li>
+<li><strong>Ops / Monitor</strong> — skills: <code>product-price-monitor</code>, <code>competitor-news-monitor</code>, <code>blocked-page-recovery</code>; routines: hourly price check, daily competitor digest; no conversation needed (or script-only routines).</li>
+<li><strong>Coder</strong> — clone from default, model pinned to a coding model, terminal backend Docker/SSH for isolation, approvals manual or smart, <code>-w</code> worktrees for parallel work.</li>
+<li><strong>Writer / Personal Assistant</strong> — memory-heavy; USER.md well curated; routine: morning brief; tools: web, python, calendar, messaging delivery.</li>
+</ol>
+<hr />
+<h2 id="9-routines-cron">9. Routines (cron)</h2>
+<p>A <strong>routine</strong> is just a Hermes <strong>cron job</strong>: a prompt (or a script) that runs on a schedule, in a fresh session, with a chosen set of skills, delivering its output somewhere. In the Desktop/Webapp they live in the <strong>Routines</strong> view (left rail) and as quick toggles in each chat's Overview pane. In the CLI they are <code>hermes cron …</code>.</p>
+<h3 id="91-creating-a-routine">9.1 Creating a routine</h3>
+<p><strong>Natural language</strong> (easiest — in any chat):</p>
+<blockquote>
+<p>"Every morning at 9am, check Hacker News for AI news and send me a summary on Telegram."</p>
+</blockquote>
+<p>Hermes uses its <code>cronjob_manage</code> tool to create the job (you'll see it appear in <code>hermes cron list</code>).</p>
+<p><strong>Slash command in chat:</strong></p>
+<pre><code>/cron add &quot;in 30m&quot; &quot;Remind me to check the build&quot;
+/cron add &quot;every 2h&quot; &quot;Check server status&quot;
+/cron add &quot;every 1h&quot; &quot;Summarise new feed items&quot; --skill blogwatcher
+/cron add &quot;every 1h&quot; &quot;Use both skills and combine the result&quot; --skill blogwatcher --skill maps
+</code></pre>
+<p><strong>CLI:</strong></p>
+<pre><code class="language-bash">hermes cron create &quot;every 2h&quot; &quot;Check server status&quot;
+hermes cron create &quot;every 1h&quot; &quot;Summarise new feed items&quot; --skill blogwatcher --name &quot;Hourly feeds&quot;
+hermes cron create &quot;0 9 * * *&quot; &quot;Audit open PRs, summarise CI health, and post to #eng&quot; \
+    --workdir /Users/lonezebra/projects/acme
+hermes cron list
+hermes cron status
+hermes cron pause &lt;id&gt; | resume &lt;id&gt; | run &lt;id&gt; | remove &lt;id&gt;
+hermes cron edit &lt;id&gt; …
+hermes cron notepad &lt;id&gt; set cursor 42     # small persistent state between runs
+</code></pre>
+<p><strong>Schedule formats</strong> (any of these):</p>
+<table>
+<thead>
+<tr>
+<th>Format</th>
+<th>Example</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Duration</td>
+<td><code>"30m"</code>, <code>"2h"</code></td>
+<td>After that delay / every duration (one-shot or interval as configured)</td>
+</tr>
+<tr>
+<td>"every" phrase</td>
+<td><code>"every monday 9am"</code>, <code>"every 2h"</code></td>
+<td>Natural recurring schedule</td>
+</tr>
+<tr>
+<td>5-field cron</td>
+<td><code>"0 9 * * *"</code></td>
+<td>Minute hour day-of-month month day-of-week</td>
+</tr>
+<tr>
+<td>ISO timestamp</td>
+<td><code>"2030-01-01T09:00:00Z"</code></td>
+<td>One specific time</td>
+</tr>
+<tr>
+<td>Event (webhook)</td>
+<td>a webhook route with <code>cron_job</code> set</td>
+<td>Fires the moment the event arrives, not on a clock</td>
+</tr>
+</tbody>
+</table>
+<h3 id="92-anatomy-of-a-job">9.2 Anatomy of a job</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>name</strong></td>
+<td>Display name (e.g. <code>[bot:researcher] Morning brief</code>)</td>
+</tr>
+<tr>
+<td><strong>prompt</strong></td>
+<td>The instruction. <strong>Must be self-contained</strong> — the job runs in a brand-new session with no conversation history. Skill text is added on top if you attach skills.</td>
+</tr>
+<tr>
+<td><strong>schedule</strong></td>
+<td>As above; pause/resume/edit/remove; <strong>one-shot</strong> jobs can be re-armed with <code>hermes cron resume &lt;id&gt; --at &lt;ISO&gt;</code></td>
+</tr>
+<tr>
+<td><strong>skills</strong></td>
+<td>Zero, one or several skills loaded in order before the prompt (like <code>/skill-name</code>), including their config block</td>
+</tr>
+<tr>
+<td><strong>model / provider</strong></td>
+<td>Per-job pin. Resolution at fire time: <strong>per-job pin → <code>cron.model</code> → main model at that moment</strong>. <code>--pin</code> locks the current main model; <code>--unpin</code> follows it again. The agent cannot point a job at a different model — inference pins are user-owned.</td>
+</tr>
+<tr>
+<td><strong>reasoning_effort</strong></td>
+<td>Per-job thinking level (<code>none</code>…<code>ultra</code>), independent of the model pin</td>
+</tr>
+<tr>
+<td><strong>workdir</strong></td>
+<td>Run inside a project folder: its <code>AGENTS.md</code>/<code>CLAUDE.md</code>/<code>.cursorrules</code> are injected and terminal/file tools use it as cwd. Must be an existing absolute path.</td>
+</tr>
+<tr>
+<td><strong>context_from</strong></td>
+<td>Chain: job A's output becomes context for job B</td>
+</tr>
+<tr>
+<td><strong>script</strong></td>
+<td>Pre-run data collection script (output fed to the prompt)</td>
+</tr>
+<tr>
+<td><strong>no_agent</strong></td>
+<td>Script-only mode: the script runs on schedule and its stdout is delivered verbatim — <strong>zero LLM tokens</strong></td>
+</tr>
+<tr>
+<td><strong>delivery</strong></td>
+<td>Where the result goes: origin chat, a local file, or configured platform targets (Telegram, Discord, …)</td>
+</tr>
+<tr>
+<td><strong>notepad</strong></td>
+<td>Small per-job key/value state (≤16 KiB per value, 64 KiB total) — e.g. cursor of last processed ID</td>
+</tr>
+<tr>
+<td><strong>enabled / pause</strong></td>
+<td>Toggle without deleting</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Cron-run rules worth knowing:</strong>
+- Runs are <strong>fresh sessions</strong> → prompt must stand alone.
+- Cron-run sessions <strong>cannot create more cron jobs</strong> (prevents runaway scheduling loops).
+- Cron sessions <strong>skip memory writes</strong> by default (<code>skip_memory=True</code>), so a routine cannot pollute your memory — it can still read it.
+- <strong>Preflight validation</strong>: before running, the scheduler checks that the provider credential resolves, attached skills are ready (no missing env/commands), delivery targets exist, and named MCP servers resolved. If not, <code>last_status = blocked_config</code>, <strong>one</strong> alert is sent, and <strong>no LLM call is made</strong> (a misconfigured job never spends tokens). Disable with <code>cron.preflight: false</code>.
+- <strong>Security scan at creation</strong>: prompts are scanned for prompt-injection and exfiltration patterns; <code>curl</code> sending an <code>Authorization</code> header built from a secret is blocked (use <code>gh api</code> or a script with <code>terminal.env_passthrough</code> instead).
+- <strong>Durability</strong>: jobs are plain JSON (<code>~/.hermes/cron/jobs.json</code>) surviving updates and restarts. A run interrupted by a restart is marked <code>unknown</code> and not retried; the next tick fires normally. If recovery can't identify the outcome, the job pauses for review.
+- <strong>Output retention</strong>: newest 50 markdown outputs per job under <code>~/.hermes/cron/output/JOB_ID/</code> (configurable).
+- <strong>Approvals in cron</strong>: your <code>approvals.cron_mode: deny</code> means any command that would normally ask for approval is <strong>denied</strong> in a cron run (nobody is there to approve). So routine prompts should only use commands that are allowed outright. You can pre-approve specific patterns in <code>approvals</code> or narrow prompts.
+- <strong>No recursive cron</strong>, <strong>no sudo prompts</strong> in headless runs (see <code>SUDO_PASSWORD</code> if ever needed).</p>
+<h3 id="93-event-triggered-routines-webhooks">9.3 Event-triggered routines (webhooks)</h3>
+<p>A cron job can be fired <strong>immediately by an external event</strong> instead of on a clock: create a webhook route (GitHub, GitLab, generic) with <code>cron_job</code> set to the job's ID. Useful for: "when a PR gets a review comment, review it"; "when a service posts an alert, triage it". <code>hermes webhook subscribe|list|remove|test</code>.</p>
+<h3 id="94-script-only-routines-no-llm">9.4 Script-only routines (no LLM)</h3>
+<p>For watchdog-style jobs: a shell/python script runs on schedule, its stdout is delivered to you. <code>no_agent=True</code> (or the CLI equivalent). Zero tokens, zero model risk. Good for disk/memory alerts, CI pings, health checks. Put scripts under <code>~/.hermes/scripts/</code>; pass a credential with <code>terminal.env_passthrough</code> under your own variable name.</p>
+<h3 id="95-blueprints-and-ideas">9.5 Blueprints and ideas</h3>
+<ul>
+<li><code>hermes blueprint</code> / <code>/blueprint</code> lists ready-made automation blueprints (daily brief, PR review, price watch, …) you can install and tweak.</li>
+<li>Good first routines for you: <strong>morning brief</strong> (calendar + news + tasks), <strong>inbox triage</strong> (7:30 + 17:00), <strong>weekly review</strong> (Friday 16:00), <strong>price monitor</strong> (every 6h), <strong>competitor news digest</strong> (daily), <strong>weekly research brief</strong> (Monday), <strong>backup/health check</strong> (daily, script-only), <strong>newsletter draft</strong> (monthly).</li>
+<li>Each named agent can have its own routines; they appear in the Routines view and in <code>hermes cron list</code> as <code>[bot:&lt;name&gt;] …</code>.</li>
+<li>Link into your existing folder: a routine with <code>--workdir "/Users/lonezebra/Local Documents/Hermes/fmd-newsletter"</code> picks up that folder's <code>AGENTS.md</code> and files.</li>
+</ul>
+<hr />
+<h2 id="10-memory">10. Memory</h2>
+<h3 id="101-what-memory-is">10.1 What memory is</h3>
+<p>Two small text files in <code>&lt;HERMES_HOME&gt;/memories/</code>, injected into the system prompt at the start of every session:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+<th>Limit (yours)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>MEMORY.md</code></strong></td>
+<td>The agent's own notes: environment facts, conventions, lessons learned, completed-work diary</td>
+<td>2,200 chars (~800 tokens)</td>
+</tr>
+<tr>
+<td><strong><code>USER.md</code></strong></td>
+<td>Your profile: name, role, timezone, preferences, communication style, pet peeves, skill level</td>
+<td>1,375 chars (~500 tokens)</td>
+</tr>
+</tbody>
+</table>
+<p>They are <strong>curated</strong>, not a log. The agent maintains them itself with the <code>memory</code> tool; you can also edit them directly (they are plain text).</p>
+<h3 id="102-how-the-agent-writes-memory">10.2 How the agent writes memory</h3>
+<p><code>memory(target="memory"|"user", operations=[{action: "add"|"patch"|"remove", content?, old_text?}])</code>:
+- <strong>add</strong> — new entry
+- <strong>patch</strong> — replace one span inside an entry (substring match), keep the rest
+- <strong>remove</strong> — delete an entry (substring match)
+- No "read" action: memory arrives via the system prompt. There is no "replace" (it wiped multi-fact entries); use patch.
+- Writes are atomic and rejected if they would exceed the limit — the agent must consolidate or remove in the same turn.
+- <strong>Nudges</strong>: the agent is prompted to review memory every <code>memory.nudge_interval</code> turns (yours: 10) and on session end (<code>flush_min_turns: 6</code>).</p>
+<h3 id="103-the-frozen-snapshot-why-new-memories-dont-show-up">10.3 The frozen snapshot (why new memories "don't show up")</h3>
+<p>The system-prompt memory block is <strong>captured once at session start</strong> and never changes mid-session (this preserves prompt caching). When the agent saves a memory mid-session, it's written to disk immediately and visible in tool results — but the model only <em>sees it in the prompt</em> in the <strong>next</strong> session (<code>/new</code>, or a fresh CLI launch).</p>
+<h3 id="104-session-boundaries-matter">10.4 Session boundaries matter</h3>
+<p>Memory's whole design assumes sessions <strong>end</strong>: you regroup into the small memory file, and <code>session_search</code> fills gaps later. In a single endless session the agent never needs to recall and the snapshot never refreshes.</p>
+<ul>
+<li><strong>CLI</strong>: every launch is a new session — fine.</li>
+<li><strong>Messaging platforms</strong>: each chat is one continuous session that survives restarts. If you never reset, a chat can run for weeks: expensive (compaction over a growing history) and the memory loop rarely fires.</li>
+<li><strong>Practice</strong>: send <code>/new</code> at natural boundaries — finished task, new topic, start of a day.</li>
+</ul>
+<h3 id="105-what-to-save-vs-skip">10.5 What to save vs skip</h3>
+<p>Save: preferences ("prefers metric units"), environment facts ("this Mac runs macOS 27, Python 3.14 via Hermes venv"), corrections ("don't use sudo for docker"), conventions ("tabs, 120 cols, Google docstrings"), completed milestones, explicit "remember this".</p>
+<p>Skip: trivia, re-discoverable facts, raw data dumps, temporary paths, anything already in SOUL.md/AGENTS.md.</p>
+<h3 id="106-write-approval-and-troubleshooting">10.6 Write approval and troubleshooting</h3>
+<ul>
+<li><code>memory.write_approval: true</code> stages writes outside interactive CLI for review: <code>/memory pending</code>, <code>/memory approve all</code>, <code>/memory reject …</code>. Yours is <strong>off</strong> (writes land immediately).</li>
+<li><strong>"I told it to remember and it forgot":</strong>
+  1. Check the file actually changed: <code>cat ~/.hermes/memories/MEMORY.md</code> — models sometimes claim to save without calling the tool (small/weak models especially). Ask explicitly: "use the memory tool to save X."
+  2. Check nothing is staged (<code>/memory pending</code>).
+  3. Check you're reading the same agent's memory (memory is per profile).
+  4. Check memory is enabled (<code>memory.memory_enabled</code>, and <code>memory</code> not under <code>agent.disabled_toolsets</code>).
+  5. Remember the snapshot is frozen: start a new session after the write.</li>
+<li><code>.env</code> variables are <strong>not</strong> memory. Facts mentioned in passing without a "remember" are not memory.</li>
+<li>For a location a recurring task needs every run, a <strong>skill</strong> is often better than memory (loads only when relevant, doesn't compete for the 2,200-char budget).</li>
+</ul>
+<h3 id="107-external-memory-providers">10.7 External memory providers</h3>
+<p>Built-in memory can be complemented (never replaced) by provider plugins: <strong>Honcho</strong> (dialectic user modelling), <strong>OpenViking</strong>, <strong>Mem0</strong>, <strong>Hindsight</strong>, <strong>Holographic</strong>, <strong>Supermemory</strong> (plus labs: ByteRover, RetainDB). They add knowledge graphs, semantic search, automatic fact extraction.</p>
+<pre><code class="language-bash">hermes memory setup      # pick and configure a provider
+hermes memory status
+hermes memory off
+</code></pre>
+<h3 id="108-your-memory-today">10.8 Your memory today</h3>
+<ul>
+<li><code>MEMORY.md</code>: empty (0 / 2,200) — nothing saved yet.</li>
+<li><code>USER.md</code>: 567 / 1,375 chars — you already have a profile.</li>
+<li>No external provider; no write gate; nudge every 10 turns.</li>
+</ul>
+<hr />
+<h2 id="11-skills">11. Skills</h2>
+<h3 id="111-what-a-skill-is">11.1 What a skill is</h3>
+<p>A <strong>skill</strong> is an on-demand knowledge document (<code>SKILL.md</code> + optional reference files/scripts) that teaches the agent a procedure. It is the agent's <em>procedural memory</em>. Hermes loads skills with <strong>progressive disclosure</strong> so they cost almost nothing until needed:</p>
+<ul>
+<li><strong>Level 0</strong> — the index in the system prompt: name + short description for every skill (~3k tokens total for a big library).</li>
+<li><strong>Level 1</strong> — full <code>SKILL.md</code> content, loaded only when the skill is invoked/relevant.</li>
+<li><strong>Level 2</strong> — specific reference files under <code>references/</code>, loaded only when asked for.</li>
+</ul>
+<p>Skills follow the open <strong>agentskills.io</strong> standard, so they're portable.</p>
+<h3 id="112-using-skills">11.2 Using skills</h3>
+<p>Every installed skill is a slash command in any surface (CLI, Desktop, Telegram, …):</p>
+<pre><code>/architecture-diagram sketch the request flow for our API
+/arxiv find recent papers on speculative decoding
+/github create a PR for the auth refactor
+/architecture-diagram                 # just the name loads it and asks what you need
+</code></pre>
+<p><strong>Stacking:</strong> up to 5 leading <code>/skill</code> tokens in one message load together; the rest is your instruction:</p>
+<pre><code>/github /test-driven-development fix issue #123 and open a PR
+</code></pre>
+<p><strong>Bundles:</strong> <code>hermes bundles</code> — a short <code>/&lt;bundle&gt;</code> alias loads several skills at once.</p>
+<p><strong>Learning a new skill from anything:</strong> <code>/learn &lt;source&gt;</code> — a folder, a URL, the conversation you just had, pasted notes, or a book/PDF (which becomes a knowledge-base skill with a lean SKILL.md + one reference file per chapter).</p>
+<h3 id="113-your-skills-today">11.3 Your skills today</h3>
+<p>15 enabled (12 builtin, 3 local): <code>hermes-organization-guide</code>, <code>project-status-automation-system</code>, <code>hermes-link</code> (local/external); <code>email-inbox-triage</code>, <code>document-to-action-items</code>, <code>meeting-action-items</code>, <code>microsoft-office</code>, <code>pdf</code>, <code>product-price-monitor</code>, <code>weekly-review-planning</code>, <code>competitor-news-monitor</code>, <code>grounded-citations</code>, <code>github</code>, <code>plan</code> (invoke as <code>/skill plan</code>), <code>blocked-page-recovery</code> (builtin). Hub directory initialised in this session; 0 hub-installed yet. Extra skill dir: <code>/Users/lonezebra/.hermeslink/hermes-skills</code>.</p>
+<h3 id="114-where-skills-live">11.4 Where skills live</h3>
+<ul>
+<li><code>~/.hermes/skills/</code> — primary directory and source of truth (bundled skills are copied here on install; hub-installed and agent-created skills also go here).</li>
+<li><strong>External directories</strong> — extra folders scanned alongside (yours: <code>/Users/lonezebra/.hermeslink/hermes-skills</code>), configured via <code>skills.external_dirs</code>.</li>
+<li>Categories are just subfolders (e.g. <code>software-development/github/</code>).</li>
+<li>Each agent has its own <code>skills/</code> inside its profile.</li>
+</ul>
+<h3 id="115-creating-and-editing-skills">11.5 Creating and editing skills</h3>
+<p>The agent creates skills itself with the <code>skill_manage</code> tool when it learns a procedure (it is nudged every <code>skills.creation_nudge_interval</code> turns — yours: 15), and patches them when it finds a better way. You can also:</p>
+<ul>
+<li><code>/learn …</code> — author a skill from sources (see above).</li>
+<li>Ask: "Save this workflow as a skill called …".</li>
+<li>Hand-write <code>SKILL.md</code>.</li>
+</ul>
+<p><strong><code>SKILL.md</code> format:</strong></p>
+<pre><code class="language-markdown">---
+name: my-skill
+description: Short description (≤60 chars) used in the index
+version: 1.0.0
+platforms: [macos, linux]          # optional: restrict by OS
+metadata:
+  hermes:
+    tags: [python, automation]
+    category: devops
+    requires_toolsets: [terminal]  # optional conditional activation
+    fallback_for_toolsets: [web]
+    config:                        # optional settings exposed to /skill config
+      - key: my.setting
+        description: &quot;What this controls&quot;
+        default: &quot;value&quot;
+---
+
+# Skill Title
+
+## When to Use
+Trigger conditions.
+
+## Procedure
+1. Step one
+2. Step two
+
+## Pitfalls
+- Known failure modes and fixes
+
+## Verification
+How to confirm it worked.
+</code></pre>
+<p>Quality rules that make skills work well: a precise ≤60-char description (that's all the model sees before loading); concrete commands/facts rather than vague advice; "when to use" triggers; pitfalls with fixes; a verification step; reference material split into <code>references/</code> files.</p>
+<h3 id="116-the-curator-skill-maintenance">11.6 The curator (skill maintenance)</h3>
+<p>A background janitor that only touches <strong>agent-created</strong> skills (<code>created_by: "agent"</code>); bundled and hub skills are off-limits; it <strong>never deletes</strong> — at most archives; pinned skills are exempt.</p>
+<pre><code class="language-bash">hermes curator status | usage | run | pause | resume | pin &lt;name&gt; | unpin &lt;name&gt;
+hermes curator archive &lt;name&gt; | restore &lt;name&gt; | list-archived | prune | backup | rollback
+</code></pre>
+<ul>
+<li>Tracks <code>use_count</code>, <code>view_count</code>, <code>patch_count</code>, <code>last_activity_at</code>, <code>state</code> in <code>~/.hermes/skills/.usage.json</code>.</li>
+<li>Deterministic sweeps (staleness, archive) cost <strong>zero tokens</strong>. The optional LLM "consolidate overlapping skills" pass is <strong>off by default</strong> (<code>curator.consolidate: true</code> to opt in).</li>
+<li>Slash equivalents: <code>/curator …</code>.</li>
+</ul>
+<h3 id="117-skills-hub-bundles-gates">11.7 Skills Hub, bundles, gates</h3>
+<pre><code class="language-bash">hermes skills browse
+hermes skills search &quot;react&quot; --source skills-sh
+hermes skills inspect &lt;id&gt;
+hermes skills install official/security/1password     # official optional skill
+hermes skills install &lt;hub-id-or-URL&gt;
+hermes skills update | check | uninstall &lt;name&gt;
+hermes skills tap add &lt;github-repo&gt;                    # add a repo as a skill source
+hermes bundles                                          # list skill bundles
+hermes skills opt-out [--remove]                        # stop seeding bundled skills
+hermes skills reset &lt;name&gt; [--restore]                  # reset a modified bundled skill
+</code></pre>
+<ul>
+<li><strong><code>skills.write_approval: true</code></strong> stages every skill write from <code>skill_manage</code> for review: <code>/skills pending</code>, <code>/skills diff &lt;id&gt;</code>, <code>/skills approve &lt;id&gt;|all</code>, <code>/skills reject &lt;id&gt;|all</code>. Yours is off.</li>
+<li><strong>Skills created during a live conversation</strong> are announced to the model on its next message (a one-time note naming new skills); the system prompt itself picks the change up at the next compaction. <code>/reload skills</code> only refreshes the slash commands.</li>
+<li>Bundled skills you edit are treated as <strong>user-modified</strong> and never overwritten by updates (<code>hermes skills diff &lt;name&gt;</code> shows the difference; <code>hermes skills reset</code> re-baselines).</li>
+</ul>
+<hr />
+<h2 id="12-tools-and-toolsets">12. Tools and toolsets</h2>
+<h3 id="121-the-tool-families">12.1 The tool families</h3>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Tools</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Terminal &amp; processes</strong></td>
+<td><code>terminal</code>, <code>process_manage</code></td>
+<td>Shell commands, background jobs, PTYs</td>
+</tr>
+<tr>
+<td><strong>Files</strong></td>
+<td><code>read_file</code>, <code>write_file</code>, <code>patch</code>, <code>search_files</code></td>
+<td>PDFs/Office/notebooks auto-extract to text; syntax checks after writes</td>
+</tr>
+<tr>
+<td><strong>Code execution</strong></td>
+<td><code>execute_code</code></td>
+<td>Python that calls Hermes tools via RPC — collapses multi-step pipelines into one turn (yours: 300 s, 50 tool calls)</td>
+</tr>
+<tr>
+<td><strong>Web</strong></td>
+<td><code>web_search</code>, <code>web_extract</code></td>
+<td>Providers configurable (yours: Firecrawl; also SearXNG, Tool Gateway, …)</td>
+</tr>
+<tr>
+<td><strong>Browser</strong></td>
+<td><code>browser_exec</code>, <code>browser_cdp</code>, <code>browser_dialog</code>, <code>browser_vault</code></td>
+<td>Real Chromium via CDP, Python helpers, screenshots, logins from vault; cloud browsers; your own Chrome via <code>/browser connect</code></td>
+</tr>
+<tr>
+<td><strong>Computer use</strong></td>
+<td>desktop GUI control (<code>cua-driver</code>)</td>
+<td>Clicks/types in the background on macOS/Windows/Linux without moving your cursor</td>
+</tr>
+<tr>
+<td><strong>Vision &amp; media</strong></td>
+<td><code>vision_analyze</code>, <code>image_generate</code>, video tools, <code>text_to_speech</code></td>
+<td>Paste images, generate images/video, TTS</td>
+</tr>
+<tr>
+<td><strong>Memory &amp; recall</strong></td>
+<td><code>memory</code>, <code>session_search</code></td>
+<td>Curated memory + FTS5 over all past sessions</td>
+</tr>
+<tr>
+<td><strong>Skills</strong></td>
+<td><code>skills_list</code>, <code>skill_view</code>, <code>skill_manage</code></td>
+<td>Progressive-disclosure skill system</td>
+</tr>
+<tr>
+<td><strong>Orchestration</strong></td>
+<td><code>todo_list</code>, <code>clarify</code>, <code>delegate_task</code>, <code>execute_code</code></td>
+<td>Planning, asking you questions, subagents</td>
+</tr>
+<tr>
+<td><strong>Automation</strong></td>
+<td><code>cronjob_manage</code></td>
+<td>Routines: create/list/update/pause/resume/run/remove</td>
+</tr>
+<tr>
+<td><strong>Connections</strong></td>
+<td><code>manage_connections</code></td>
+<td>Hosted app accounts (Nous Portal connectors) + MCP servers; every change asks you</td>
+</tr>
+<tr>
+<td><strong>Project</strong></td>
+<td>named multi-folder workspace tools</td>
+<td><code>hermes project</code> workspaces</td>
+</tr>
+<tr>
+<td><strong>Kanban</strong></td>
+<td><code>kanban_*</code></td>
+<td>Only for dispatcher-spawned workers (or opted-in profiles)</td>
+</tr>
+<tr>
+<td><strong>Phone</strong></td>
+<td><code>mobile_*</code> (16 tools)</td>
+<td>Calendar, reminders, health, contacts, location, alarms via Hermes Mobile (plugin installed by default)</td>
+</tr>
+<tr>
+<td><strong>Browser vault</strong></td>
+<td><code>browser_vault</code></td>
+<td>Fill saved logins/2FA/cards without the password entering the chat</td>
+</tr>
+<tr>
+<td><strong>Desktop UI</strong></td>
+<td>preview pane, annotations, theme, tour</td>
+<td>Hermes Desktop control tools</td>
+</tr>
+</tbody>
+</table>
+<h3 id="122-using-and-toggling-tools">12.2 Using and toggling tools</h3>
+<pre><code class="language-bash">hermes tools                      # interactive picker per platform
+hermes tools list
+hermes tools enable &lt;toolset&gt;
+hermes tools disable &lt;toolset&gt;
+hermes chat --toolsets &quot;web,terminal&quot;   # one run only
+</code></pre>
+<ul>
+<li>Toolsets: <code>web</code>, <code>search</code>, <code>terminal</code>, <code>file</code>, <code>browser</code>, <code>vision</code>, <code>image_gen</code>, <code>video</code>, <code>video_gen</code>, <code>x_search</code>, <code>tts</code>, <code>skills</code>, <code>memory</code>, <code>session_search</code>, <code>code_execution</code>, <code>delegation</code>, <code>cronjob</code>, <code>clarify</code>, <code>todo</code>, <code>project</code>, <code>kanban</code>, <code>computer_use</code>, <code>connections</code>, <code>security</code>, <code>debugging</code> (off by default), <code>safe</code> (minimal), plus plugin/MCP toolsets (<code>mcp-&lt;server&gt;</code>).</li>
+<li><code>platform_toolsets</code> in config assigns a different toolset bundle per surface (yours: <code>hermes-cli</code> for CLI, <code>hermes-telegram</code>, <code>hermes-discord</code>, etc., <code>hermes-api-server</code> for the API).</li>
+<li><strong>Changes take effect on <code>/new</code></strong> — never mid-conversation (prompt caching).</li>
+<li><strong>Tool search</strong>: when many MCP/plugin tools are attached, their schemas can be loaded on demand instead of all at once (the model searches for the tool it needs).</li>
+</ul>
+<h3 id="123-terminal-backends">12.3 Terminal backends</h3>
+<table>
+<thead>
+<tr>
+<th>Backend</th>
+<th>Where commands run</th>
+<th>Best for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>local</code> (yours)</td>
+<td>On the Mac, as you</td>
+<td>Trusted daily work</td>
+</tr>
+<tr>
+<td><code>docker</code></td>
+<td>One persistent long-lived container shared across the process (<code>/workspace</code>, <code>/root</code> persist with <code>container_persistent</code>)</td>
+<td>Sandboxing, reproducibility</td>
+</tr>
+<tr>
+<td><code>ssh</code></td>
+<td>Remote host (<code>TERMINAL_SSH_HOST/USER/KEY</code>)</td>
+<td>Keeping the agent away from its own code; servers</td>
+</tr>
+<tr>
+<td><code>modal</code> / <code>daytona</code> / <code>vercel_sandbox</code></td>
+<td>Cloud sandboxes; serverless persistence</td>
+<td>Cheap idle cloud environments</td>
+</tr>
+<tr>
+<td><code>singularity</code> / <code>sprites</code> (plugins)</td>
+<td>HPC containers / Fly.io sandboxes</td>
+<td>Specialised</td>
+</tr>
+</tbody>
+</table>
+<p>Yours: <code>local</code>, cwd <code>/Users/lonezebra/Local Documents/Hermes</code>, 180 s timeout. (Tip: shell rc files that are slow or interactive can hang agent commands — keep a non-interactive guard at the top of <code>.zshrc</code>.)</p>
+<h3 id="124-mcp-model-context-protocol">12.4 MCP (Model Context Protocol)</h3>
+<p>Connect external tool servers:</p>
+<pre><code class="language-bash">hermes mcp add NAME --url https://… --auth oauth
+hermes mcp add NAME --command &quot;npx …&quot;
+hermes mcp list | test NAME | configure NAME | remove NAME
+</code></pre>
+<p>Each server's tools become a dynamic toolset <code>mcp-&lt;server&gt;</code>; you can filter which tools load. <code>/reload mcp</code> refreshes in-session. <code>manage_connections</code> in chat can install/authorize MCP servers for you (with your consent). Hosted app accounts (Google, etc.) can also be connected through the Nous Portal — see <code>manage_connections</code>.</p>
+<h3 id="125-plugins-yours">12.5 Plugins (yours)</h3>
+<p><code>hermes plugins list|install|enable|disable|remove</code>. Plugins add toolsets, platform adapters, memory providers, model providers, themes, hooks. Your 12 enabled: <code>blender</code>, <code>disk-cleanup</code>, <code>google</code>, <code>google_chat-platform</code>, <code>hermes-browser-extension</code>, <code>hermes-mobile-app-connector</code>, <code>hermes-security</code>, <code>memory-wiki</code>, <code>photon</code> (iMessage), <code>qqbot</code>, <code>rea</code>, <code>weixin</code>. Browse the catalog in <strong>Hermes Market → Plugins</strong> (Desktop) or <code>hermes plugins</code>.</p>
+<hr />
+<h2 id="13-context-files-personality-and-instructions">13. Context files, personality and instructions</h2>
+<h3 id="131-soulmd--who-hermes-is">13.1 <code>SOUL.md</code> — who Hermes is</h3>
+<p><code>~/.hermes/SOUL.md</code> is a global persona + standing instructions file injected into the system prompt for every session of that agent. Yours is a custom "be direct, no fluff, plain claims, depth is earned" text. Each named agent can have its own SOUL.md.</p>
+<ul>
+<li>Keep it short, behaviour-shaped, and stable — it's in every prompt.</li>
+<li>Built-in <code>agent.personalities</code> (yours defines <code>surfer</code> and <code>hype</code>) can be switched with <code>/personality &lt;name&gt;</code> without editing SOUL.md.</li>
+</ul>
+<h3 id="132-project-context-files">13.2 Project context files</h3>
+<p>When a session starts in a directory, Hermes looks for and injects, in order: <code>.hermes.md</code>, <code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>.cursorrules</code> (from cwd upward). They hold folder-specific rules and conventions.</p>
+<ul>
+<li>Yours: <code>/Users/lonezebra/Local Documents/Hermes/AGENTS.md</code> contains your "save every project under <code>.../Hermes/&lt;project-name&gt;/</code>" rule. Any session whose cwd is that folder (including terminal <code>cwd</code> default and <code>--workdir</code> cron jobs) reads it.</li>
+<li><code>--ignore-rules</code> skips all of it for one run (debugging).</li>
+</ul>
+<h3 id="133-the-four-files-at-a-glance">13.3 The four files at a glance</h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Who writes it</th>
+<th>When the agent sees it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SOUL.md</code></td>
+<td>You</td>
+<td>Every session (global persona)</td>
+</tr>
+<tr>
+<td><code>USER.md</code></td>
+<td>Agent (via memory tool), you can edit</td>
+<td>Every session (frozen at start)</td>
+</tr>
+<tr>
+<td><code>MEMORY.md</code></td>
+<td>Agent</td>
+<td>Every session (frozen at start)</td>
+</tr>
+<tr>
+<td><code>AGENTS.md</code> / <code>CLAUDE.md</code> / <code>.hermes.md</code></td>
+<td>You</td>
+<td>Sessions rooted in that folder</td>
+</tr>
+</tbody>
+</table>
+<h3 id="134-context-references">13.4 Context references</h3>
+<p>Type <code>@</code> in a message to attach files, folders, git diffs, or URLs directly into a message (e.g. <code>@file:src/app.py</code>, <code>@git:diff</code>). Attachments are resolved and included in that turn without the agent having to read them itself.</p>
+<hr />
+<h2 id="14-surfaces-in-depth">14. Surfaces in depth</h2>
+<h3 id="141-hermes-desktop-the-app-you-have">14.1 Hermes Desktop (the app you have)</h3>
+<p>Native Electron app for macOS/Windows/Linux. What it gives you beyond a chat box:</p>
+<ul>
+<li><strong>Streaming chat</strong> with tool output shown live; <strong>session list</strong>; <strong>⌘K command palette</strong>; <strong>drag-and-drop files</strong>; native notifications.</li>
+<li><strong>Preview pane</strong> beside the chat (HTML/web pages/files/diffs), <strong>file tree</strong>, <strong>Git diff review</strong>, <strong>host terminal</strong>.</li>
+<li><strong>Agents</strong> page + sidebar (section 8), <strong>Group chats</strong>, <strong>Routines</strong> view, <strong>Library</strong>, <strong>Hermes Market</strong> (plugins/skills).</li>
+<li><strong>Voice</strong> input and <strong>wake word</strong>, <strong>Agent Screen</strong> for headless-hosted agents (watch and take over the remote desktop when 2FA/CAPTCHA appears).</li>
+<li><strong>Settings → Machines</strong> (multi-connection): register local runtime, remote machines on LAN/VPS, SSH hosts, Hermes Cloud instances, and use agents across all of them side by side — every registered machine stays connected; background agents keep streaming whichever machine you're viewing.</li>
+<li><strong>Add connection → Remote gateway</strong> (Session token or Sign in). <strong>Primary gateway → Connection mode → Remote gateway</strong> swaps the app's own backend (Remote URL + token or OAuth).</li>
+<li><strong>Create on</strong> lets the New Agent dialog create an agent on any connected machine.</li>
+<li><strong>Plugins</strong> (<code>~/.hermes/desktop-plugins/</code>) extend the app UI: panes, widgets, ⌘K commands, pages, status-bar items, keybinds, themes.</li>
+<li><strong>Backup &amp; Transfer</strong> in Settings backs up the whole agent.</li>
+<li>Closing the window never stops the gateway or routines.</li>
+</ul>
+<h3 id="142-webapp">14.2 Webapp</h3>
+<p><code>hermes webapp</code> serves the same Desktop workspace from the gateway in a browser — including Agents, Group chats, Routines, Library, Market, file tree, Git review, previews, host terminal. Native-only things stay in Electron (global shortcuts, overlays, OS-window inspection, external terminal launch, updater). Screen/mic features need HTTPS or <code>127.0.0.1</code>. Remote sign-in is configured via Nous Portal OAuth, username/password, deployment tokens, or OIDC.</p>
+<h3 id="143-cli-and-tui">14.3 CLI and TUI</h3>
+<pre><code class="language-bash">hermes                       # interactive (TUI if display.interface: tui)
+hermes --cli                 # force classic REPL
+hermes chat -q &quot;question&quot;    # single query, non-interactive
+hermes -z &quot;question&quot;         # one-shot: prints ONLY the final response (scripts/pipes)
+hermes -m MODEL --provider P # override model for this run
+hermes -t web,terminal       # restrict toolsets for this run
+hermes -s skill1,skill2      # preload skills
+hermes -c / --continue       # continue most recent session
+hermes -r &lt;id|title&gt;         # resume a session
+hermes -w                    # isolated git worktree
+hermes -p NAME               # run as a named agent
+hermes --yolo                # skip command approval for this run
+hermes --safe-mode           # disable all customisations (troubleshooting)
+hermes --ignore-rules        # skip AGENTS/SOUL/memory/skill injection
+</code></pre>
+<h3 id="144-messaging-gateway">14.4 Messaging gateway</h3>
+<p><code>hermes gateway run|install|start|stop|restart|status|setup</code>. One gateway process serves <strong>all</strong> platforms configured; each platform is an adapter. 20+ platforms include Telegram, Discord, Slack, WhatsApp (Baileys bridge or Business Cloud API), iMessage (Photon / BlueBubbles), Signal, Email (IMAP/SMTP), SMS (Twilio), Matrix, Mattermost, Teams, Google Chat, LINE, IRC, SimpleX, ntfy, Home Assistant, DingTalk, Feishu, WeCom, Weixin, QQ, Yuanbao, Webhooks, A2A, and the OpenAI-compatible API server.</p>
+<ul>
+<li>Setup: <code>hermes gateway setup</code> (per-platform wizards); tokens live in <code>.env</code>.</li>
+<li><strong>Authorization</strong>: only allow-listed users/chats are served; pairing flow for new users; <code>/approve</code> <code>/deny</code> for risky commands; home channel via <code>/sethome</code>.</li>
+<li><strong>Sessions</strong>: a chat is one continuous session (see 10.4); group chats get per-user sessions by default (<code>group_sessions_per_user: true</code>); <code>/topic</code> for Telegram DM topics.</li>
+<li><strong>Delivery</strong>: results, generated files, images, and voice messages are sent natively (files/audio detected by path; <code>[[as_document]]</code> forces attachment delivery).</li>
+<li><strong>Voice</strong>: voice messages auto-transcribed (STT); TTS replies with <code>/voice tts</code>/<code>/voice on</code>; Discord voice channels supported.</li>
+<li><strong>Your gateway</strong>: <code>api_server</code> on <code>127.0.0.1:8642</code> + iMessage via Photon, supervised by launchd.</li>
+<li><strong>Diagnostics</strong>: <code>~/.hermes/logs/gateway.log</code>, <code>hermes logs [-f] [errors]</code>, <code>/platforms [pause|resume|list]</code>.</li>
+</ul>
+<h3 id="145-api-server-proxy-acp-mobile">14.5 API server, proxy, ACP, mobile</h3>
+<ul>
+<li><strong>API server</strong>: an OpenAI-compatible endpoint so any OpenAI client (scripts, Open WebUI, other tools) can talk to Hermes. Enabled on yours at <code>127.0.0.1:8642</code> with a key in <code>platforms.api_server.extra.key</code>. Toolsets: <code>hermes-api-server</code> + <code>clarify</code>.</li>
+<li><strong><code>hermes proxy</code></strong>: a local OpenAI-compatible API backed by whichever <strong>OAuth</strong> provider you're signed into (e.g. use your Nous Portal subscription from Codex CLI, Aider, Cline) — API key printed by <code>hermes proxy start</code> (also in <code>$HERMES_HOME/proxy_token</code>).</li>
+<li><strong>ACP</strong> (<code>hermes acp</code>): agent inside ACP-compatible IDEs (VS Code, Zed, JetBrains).</li>
+<li><strong>Mobile</strong>: Hermes Mobile app pairs with your gateway (over Tailscale/Cloudflare tunnel), gives push notifications and the <code>mobile_*</code> phone tools (permission-granted per agent on the phone). Your <code>hermes-mobile-app-connector</code> plugin is installed; Hermes Link (<code>hermeslink</code> daemon) is running for the HermesPilot app.</li>
+</ul>
+<hr />
+<h2 id="15-sessions-and-state">15. Sessions and state</h2>
+<ul>
+<li><strong>Storage</strong>: <code>~/.hermes/state.db</code> (SQLite + FTS5) holds session metadata, full message history, and model config; <code>~/.hermes/sessions/</code> holds routing index and <code>*.jsonl</code> transcripts.</li>
+<li><strong>Manage</strong>: <code>hermes sessions list|browse|rename &lt;id&gt; &lt;title&gt;|delete &lt;id&gt;|export &lt;file&gt;|prune|stats</code>.</li>
+<li><strong>Resume</strong>: <code>hermes -c</code>, <code>hermes --resume &lt;id|title&gt;</code>, <code>/resume [name]</code> in chat.</li>
+<li><strong>In-session control</strong>: <code>/new</code> (fresh), <code>/compact [here N]</code> (compress now), <code>/branch [name]</code> (fork), <code>/undo [N]</code>, <code>/retry</code>, <code>/title</code>, <code>/status</code> (tokens/context), <code>/stop</code> (kill background), <code>/bg &lt;prompt&gt;</code> (separate background session), <code>/btw &lt;question&gt;</code> (side question without derailing), <code>/queue</code> (send after next turn), <code>/steer</code> (inject after next tool call).</li>
+<li><strong>The agent can search history</strong>: <code>session_search</code> (FTS5 + summarisation) across all past sessions of that agent.</li>
+<li><strong>Checkpoints</strong>: with <code>checkpoints.enabled</code> (yours: true), destructive edits create shadow-git snapshots; <code>/rollback [N]</code> lists and restores filesystem checkpoints.</li>
+<li><strong>Auto-archive/reset</strong>: <code>session_reset.mode</code> (yours <code>none</code>) can auto-reset idle sessions on gateways; <code>sessions.auto_archive</code> retires old ones (never Bot Chats).</li>
+<li><strong>Logs</strong>: <code>~/.hermes/logs/</code>, <code>hermes logs</code>, <code>hermes logs -f</code>, <code>hermes logs errors</code>.</li>
+</ul>
+<hr />
+<h2 id="16-automation-beyond-routines">16. Automation beyond routines</h2>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>What it does</th>
+<th>How to use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Routines (cron)</strong></td>
+<td>Scheduled prompt/script, fresh session, own skills/model/workdir/delivery</td>
+<td>Section 9</td>
+</tr>
+<tr>
+<td><strong>Delegation</strong></td>
+<td>Parallel subagents inside a session</td>
+<td><code>delegate_task</code> (8.4)</td>
+</tr>
+<tr>
+<td><strong>Loops</strong></td>
+<td>Re-run a prompt on a recurring interval inside the current session (Hermes' take on <code>/loop</code>)</td>
+<td><code>/loop 10m &lt;prompt&gt; [--later] [--forever]</code> (old <code>/heartbeat</code> was merged into it)</td>
+</tr>
+<tr>
+<td><strong>Persistent goals</strong></td>
+<td>A standing objective the agent keeps working toward across turns until done</td>
+<td><code>/goal &lt;text&gt;</code>, <code>/goal sub</code>, <code>/goal pause\\|resume\\|clear</code></td>
+</tr>
+<tr>
+<td><strong>Webhooks / event triggers</strong></td>
+<td>An external event (GitHub PR, alert, form) fires a routine immediately</td>
+<td><code>hermes webhook subscribe …</code> + routine <code>cron_job</code> link; docs: Webhooks</td>
+</tr>
+<tr>
+<td><strong>Event hooks</strong></td>
+<td>Your own scripts run at lifecycle points (pre/post tool call, session events, etc.)</td>
+<td><code>hooks:</code> in config; yours has <code>pre_tool_call</code> → <code>scope_guard.py</code></td>
+</tr>
+<tr>
+<td><strong>Batch processing</strong></td>
+<td>Run the agent over many inputs to generate trajectories/datasets in parallel</td>
+<td>docs: Batch Processing</td>
+</tr>
+<tr>
+<td><strong>Blueprints</strong></td>
+<td>Ready-made automation setups you can install and tweak</td>
+<td><code>/blueprint</code>, <code>hermes blueprint</code></td>
+</tr>
+<tr>
+<td><strong><code>hermes send</code></strong></td>
+<td>One-off message through a configured platform from any shell script</td>
+<td><code>hermes send --platform … "text"</code></td>
+</tr>
+<tr>
+<td><strong>Mixture of Agents</strong></td>
+<td>Named presets that combine several models for one prompt</td>
+<td><code>hermes moa</code>, <code>/moa &lt;prompt&gt;</code></td>
+</tr>
+<tr>
+<td><strong>A2A</strong></td>
+<td>Agent-to-agent protocol plugin so other agents can send <em>your</em> Hermes tasks over HTTP</td>
+<td>Plugin in catalog</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="17-security-and-permissions">17. Security and permissions</h2>
+<h3 id="171-approvals">17.1 Approvals</h3>
+<p>Risky commands are gated by the <strong>approval system</strong> (<code>approvals:</code> in config):</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Behaviour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>smart</code> (yours)</td>
+<td>Routine/safe commands run; dangerous ones ask (or match the deny list)</td>
+</tr>
+<tr>
+<td><code>manual</code></td>
+<td>Every command asks</td>
+</tr>
+<tr>
+<td><code>off</code> / <code>--yolo</code></td>
+<td>No prompts (use only in throwaway environments)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong><code>approvals.deny</code></strong> — patterns always refused (yours: <code>git push --force*</code>, <code>git push -f*</code>, <code>git reset --hard*</code>, <code>rsync *--delete*</code>, <code>*curl*|*sh*</code>, <code>scp *</code>).</li>
+<li><strong><code>approvals.cron_mode: deny</code></strong> and <strong><code>unattended_mode: deny</code></strong> — in scheduled/unattended runs, anything needing approval is denied instead of hanging (yours).</li>
+<li><code>approvals.timeout</code>, <code>destructive_slash_confirm</code> (yours: true).</li>
+<li>On messaging platforms: <code>/approve [session|always]</code>, <code>/deny [all] [reason]</code>.</li>
+</ul>
+<h3 id="172-secrets-and-privacy">17.2 Secrets and privacy</h3>
+<ul>
+<li><strong>Secrets only in <code>~/.hermes/.env</code></strong>. Read with <code>${VAR}</code> references in config (like your <code>api_key: ${HERMES_PROVIDER_BUDDY_E2284DC3_API_KEY}</code>).</li>
+<li><strong>Secret redaction</strong> (<code>security.redact_secrets</code>) masks API keys/tokens in tool output, logs and transcripts.</li>
+<li><strong>Website blocklist</strong> (<code>security.website_blocklist</code>) blocks domains.</li>
+<li><strong>Credential vault</strong> (<code>browser_vault</code>): the agent can sign into sites and fill cards/addresses without ever seeing the password.</li>
+<li><strong>External secret stores</strong>: <code>hermes secrets bitwarden|onepassword</code> pull keys at startup instead of keeping them in <code>.env</code>.</li>
+</ul>
+<h3 id="173-isolation">17.3 Isolation</h3>
+<ul>
+<li><strong>Terminal backend</strong> — run the agent's shell in Docker/SSH/cloud so prompt-injected commands can't touch your Mac.</li>
+<li><strong>Egress proxy</strong> — for remote sandboxes, real API keys stay on the host; the sandbox only holds opaque proxy tokens (optional, advanced).</li>
+<li><strong>Checkpoints</strong> — <code>/rollback</code> undoes destructive changes.</li>
+<li><strong>Backups</strong> — <code>hermes backup snapshot</code>, Settings → Backup &amp; Transfer; <code>hermes profile export</code>.</li>
+</ul>
+<h3 id="174-your-posture-today-summary">17.4 Your posture today (summary)</h3>
+<p>Smart approvals ✓, deny list ✓, cron/unattended deny ✓, pre-tool hook with <code>fail_closed</code> ✓, checkpoints ✓, secret redaction (defaults) ✓, local terminal backend (the main risk: the agent can act on your Mac within its scope; tighten with Docker if you start doing untrusted work).</p>
+<hr />
+<h2 id="18-extending-hermes">18. Extending Hermes</h2>
+<table>
+<thead>
+<tr>
+<th>Extension</th>
+<th>What it does</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Plugins</strong></td>
+<td>Add tools, platforms, model/memory/search providers, hooks</td>
+<td><code>hermes plugins install\\|enable\\|disable\\|list</code>; <strong>Hermes Market</strong> in Desktop</td>
+</tr>
+<tr>
+<td><strong>MCP servers</strong></td>
+<td>External tool servers via Model Context Protocol</td>
+<td><code>hermes mcp add …</code></td>
+</tr>
+<tr>
+<td><strong>Skills</strong></td>
+<td>Procedures (section 11)</td>
+<td><code>~/.hermes/skills/</code>, Hub, <code>/learn</code></td>
+</tr>
+<tr>
+<td><strong>Themes / skins</strong></td>
+<td>Recolour every surface</td>
+<td><code>hermes skin list\\|use\\|set &lt;key&gt; &lt;hex&gt;</code>; <code>display.skin</code>; edit the <strong>active</strong> skin, never fork <code>default</code></td>
+</tr>
+<tr>
+<td><strong>Desktop plugins</strong></td>
+<td>UI panes/widgets/commands/pages in the Desktop app</td>
+<td><code>~/.hermes/desktop-plugins/</code></td>
+</tr>
+<tr>
+<td><strong>TUI widgets</strong></td>
+<td>Docked panel apps in the Ink TUI</td>
+<td><code>~/.hermes/tui-widgets/</code></td>
+</tr>
+<tr>
+<td><strong>Pets</strong></td>
+<td>Animated mascots reacting to agent activity</td>
+<td><code>hermes pets</code>; <code>~/.hermes/pets/</code></td>
+</tr>
+<tr>
+<td><strong>Language packs</strong></td>
+<td>UI translations</td>
+<td>docs: Language Packs</td>
+</tr>
+<tr>
+<td><strong>Agent distributions</strong></td>
+<td>Package an agent as a git repo</td>
+<td><code>hermes profile export/import</code></td>
+</tr>
+<tr>
+<td><strong>Hooks</strong></td>
+<td>Run your code on lifecycle events</td>
+<td><code>hooks:</code> in config</td>
+</tr>
+<tr>
+<td><strong>MoA presets</strong></td>
+<td>Multi-model ensembles</td>
+<td><code>hermes moa</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="19-cheat-sheet">19. Cheat sheet</h2>
+<h3 id="191-everyday-cli">19.1 Everyday CLI</h3>
+<table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chat</td>
+<td><code>hermes</code></td>
+</tr>
+<tr>
+<td>One-shot</td>
+<td><code>hermes chat -q "…"</code> / <code>hermes -z "…"</code></td>
+</tr>
+<tr>
+<td>Resume</td>
+<td><code>hermes -c</code> / <code>hermes -r &lt;id&gt;</code></td>
+</tr>
+<tr>
+<td>Health</td>
+<td><code>hermes doctor</code> · <code>hermes status --full</code></td>
+</tr>
+<tr>
+<td>Model</td>
+<td><code>hermes model</code></td>
+</tr>
+<tr>
+<td>Config</td>
+<td><code>hermes config get\\|set\\|edit\\|show</code></td>
+</tr>
+<tr>
+<td>Tools</td>
+<td><code>hermes tools [list\\|enable\\|disable]</code></td>
+</tr>
+<tr>
+<td>Skills</td>
+<td><code>hermes skills list\\|browse\\|install\\|update</code></td>
+</tr>
+<tr>
+<td>Agents</td>
+<td><code>hermes profile list\\|create\\|use\\|show\\|delete</code>; <code>hermes -p &lt;name&gt; chat</code></td>
+</tr>
+<tr>
+<td>Routines</td>
+<td><code>hermes cron list\\|create\\|edit\\|pause\\|resume\\|run\\|remove</code></td>
+</tr>
+<tr>
+<td>Gateway</td>
+<td><code>hermes gateway status\\|start\\|stop\\|restart\\|setup</code></td>
+</tr>
+<tr>
+<td>Sessions</td>
+<td><code>hermes sessions list\\|browse\\|export\\|prune</code></td>
+</tr>
+<tr>
+<td>Logs</td>
+<td><code>hermes logs [-f] [errors]</code></td>
+</tr>
+<tr>
+<td>Plugins</td>
+<td><code>hermes plugins list\\|install\\|enable\\|disable</code></td>
+</tr>
+<tr>
+<td>MCP</td>
+<td><code>hermes mcp list\\|add\\|test\\|remove</code></td>
+</tr>
+<tr>
+<td>Auth</td>
+<td><code>hermes auth list\\|add\\|status</code></td>
+</tr>
+<tr>
+<td>Backup</td>
+<td><code>hermes backup snapshot</code></td>
+</tr>
+<tr>
+<td>Curator</td>
+<td><code>hermes curator status\\|run\\|pin\\|archive</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="192-in-session-slash-commands-most-used">19.2 In-session slash commands (most used)</h3>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Commands</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Session</td>
+<td><code>/new</code>, <code>/compact</code>, <code>/branch</code>, <code>/undo</code>, <code>/retry</code>, <code>/title</code>, <code>/status</code>, <code>/stop</code>, <code>/rollback</code>, <code>/diff</code>, <code>/backup snapshot</code></td>
+</tr>
+<tr>
+<td>Flow</td>
+<td><code>/bg &lt;prompt&gt;</code>, <code>/btw &lt;question&gt;</code>, <code>/queue &lt;prompt&gt;</code>, <code>/steer &lt;prompt&gt;</code>, <code>/goal</code>, <code>/loop 10m &lt;prompt&gt;</code></td>
+</tr>
+<tr>
+<td>Model</td>
+<td><code>/model [name] [--global]</code>, <code>/reasoning [level]</code>, <code>/personality [name]</code>, <code>/fast</code>, <code>/verbose</code></td>
+</tr>
+<tr>
+<td>Tools</td>
+<td><code>/tools</code>, <code>/toolsets</code>, <code>/skills</code>, <code>/skill &lt;name&gt;</code>, <code>/bundles</code>, <code>/learn &lt;source&gt;</code>, <code>/curator</code>, <code>/plugins</code>, <code>/reload [mcp\\|skills]</code></td>
+</tr>
+<tr>
+<td>Automation</td>
+<td><code>/cron [sub]</code>, <code>/blueprint [name]</code>, <code>/kanban [sub]</code>, <code>/suggestions</code></td>
+</tr>
+<tr>
+<td>Memory</td>
+<td><code>/memory [pending\\|approve\\|reject]</code></td>
+</tr>
+<tr>
+<td>Info</td>
+<td><code>/help</code>, <code>/usage</code>, <code>/insights</code>, <code>/whoami</code>, <code>/profile</code>, <code>/platforms</code>, <code>/journey</code>, <code>/billing</code>, <code>/version</code></td>
+</tr>
+<tr>
+<td>Voice/UI</td>
+<td><code>/voice [on\\|off\\|tts]</code>, <code>/skin [name]</code>, <code>/statusbar</code>, <code>/timestamps</code>, <code>/pet</code></td>
+</tr>
+<tr>
+<td>Exit</td>
+<td><code>/quit</code> (<code>/exit</code>)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="20-your-setup-plan--step-by-step">20. Your setup plan — step by step</h2>
+<h3 id="201-already-done-verified-today">20.1 Already done (verified today)</h3>
+<ul>
+<li>✅ Hermes Desktop v1.0.5 + CLI installed (<code>/Applications/Hermes Agent.app</code>, <code>/Users/lonezebra/.local/bin/hermes</code>)</li>
+<li>✅ Model provider <code>hp-buddy</code> (Bremsir LiteLLM over tailnet) active; Anthropic, LM Studio, Nous Portal also configured</li>
+<li>✅ Gateway running under launchd, auto-start at login; <code>api_server</code> + iMessage (Photon) platforms live</li>
+<li>✅ Terminal backend <code>local</code>, cwd <code>~/Local Documents/Hermes</code>; project rule in <code>AGENTS.md</code></li>
+<li>✅ Memory on (USER.md filled, MEMORY.md empty yet), checkpoints on, smart approvals + deny list + scope guard hook</li>
+<li>✅ 15 skills enabled (12 builtin, 3 local); plugins enabled; STT local Whisper <code>base</code>; TUI interface</li>
+<li>✅ <strong>Fixed this session:</strong> dead IPv6 route → <code>network.force_ipv4: true</code>; Skills Hub directory initialised (<code>hermes skills list</code>)</li>
+</ul>
+<h3 id="202-do-these-next-in-order-15-minutes-total">20.2 Do these next (in order, ~15 minutes total)</h3>
+<ol>
+<li>
+<p><strong>Confirm health</strong>
+   <code>bash
+   hermes doctor            # expect 0 issues
+   hermes status --full</code></p>
+</li>
+<li>
+<p><strong>Add a fallback provider</strong> (so Hermes keeps working if the LiteLLM tailnet endpoint is down):
+   <code>bash
+   hermes fallback list
+   hermes fallback add      # pick a secondary model/provider, e.g. Anthropic or a Nous Portal model</code>
+   If you haven't already signed into Nous Portal, <code>hermes auth add nous</code> (or <code>hermes setup --portal</code>) gives you one OAuth for models <strong>and</strong> web/image/TTS/browser tools.</p>
+</li>
+<li>
+<p><strong>Have a first real conversation in the CLI/TUI</strong>
+   <code>bash
+   cd "/Users/lonezebra/Local Documents/Hermes"
+   hermes</code>
+   Then try: <code>/help</code>, ask it to list your skills ("what skills do you have?"), and give it a small task in a test folder. Run <code>/status</code> to see model/context, <code>/new</code> when you switch topics.</p>
+</li>
+<li>
+<p><strong>Put something in memory deliberately</strong>
+   Tell it a durable preference ("Use the memory tool to save: …"), then verify:
+   <code>bash
+   cat ~/.hermes/memories/MEMORY.md ~/.hermes/memories/USER.md</code>
+   Then <code>/new</code> and ask "what do you remember about me?" — it should answer from the new snapshot.</p>
+</li>
+<li>
+<p><strong>Try a skill and <code>/learn</code></strong>
+   <code>/skills browse
+   /github list my open PRs
+   /learn the procedure we just used in this conversation</code></p>
+</li>
+<li>
+<p><strong>Create your first routine</strong> (one of these):
+   <code>/cron add "every day 8am" "Give me a short morning brief: today's calendar, overnight news on AI tools, and any open items from yesterday's session."
+   /cron add "every monday 9am" "Summarise last week's activity in ~/Local Documents/Hermes and list what to do this week." --skill weekly-review-planning</code>
+   Check it with <code>hermes cron list</code>; test immediately with <code>hermes cron run &lt;id&gt;</code>. Remember <code>cron_mode: deny</code> — keep routine prompts to commands that don't need approval.</p>
+</li>
+<li>
+<p><strong>Create your first named agent</strong> (Desktop → <strong>Agents</strong> → <strong>New agent</strong>, or CLI):
+   <code>bash
+   hermes profile create researcher --clone
+   hermes -p researcher chat</code>
+   In the dialog: give it a Title, a Description, a SOUL.md ("You are my research analyst…"), and untick skills/toolsets it doesn't need (e.g. leave terminal off if it only researches). Open its Bot Chat and start a group chat with it + default to test <code>@mentions</code>.</p>
+</li>
+<li>
+<p><strong>Wire up your phone (optional but recommended)</strong>
+   - iMessage via Photon is already live; add Telegram/Discord when useful: <code>hermes gateway setup</code>.
+   - Pair the Hermes Mobile app (plugin installed) for push + phone tools; Hermes Link is already running.</p>
+</li>
+<li>
+<p><strong>Back it up</strong>
+   <code>bash
+   hermes backup snapshot</code>
+   Or Desktop → Settings → <strong>Backup &amp; Transfer</strong>.</p>
+</li>
+<li>
+<p><strong>Optional polish</strong></p>
+<ul>
+<li>Voice: <code>/voice on</code> in a chat; wake word config in docs.</li>
+<li>Theme: <code>hermes skin list</code>, <code>hermes skin set &lt;key&gt; &lt;hex&gt;</code>.</li>
+<li>Local models: <code>hermes model</code> → LM Studio for offline work.</li>
+</ul>
+</li>
+</ol>
+<h3 id="203-a-7-day-ramp">20.3 A 7-day ramp</h3>
+<table>
+<thead>
+<tr>
+<th>Day</th>
+<th>Do</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Steps 1–3 above</td>
+<td>Get a clean baseline and a working chat</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Step 4–5 (memory + a skill)</td>
+<td>See the learning loop work</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Step 6 (one routine)</td>
+<td>Automation starts paying off</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Step 7 (first named agent)</td>
+<td>Separate concerns, better focus</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Telegram/mobile (step 8)</td>
+<td>Reach Hermes away from the Mac</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Fallback provider + backups (steps 2, 9)</td>
+<td>Resilience</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Review <code>hermes curator status</code>, <code>/journey</code>, <code>/insights</code></td>
+<td>See what it has learned and prune</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="21-troubleshooting-and-faq">21. Troubleshooting and FAQ</h2>
+<p><strong>The agent seems less capable / "dumber" than before</strong>
+- Check the model actually in use: <code>/status</code> or <code>hermes status</code>. A session-level <code>/model</code> switch or a provider fallback may have quietly changed it.
+- Long session? <code>/compact</code> or <code>/new</code> — context pressure degrades quality.
+- Did memory/skills load? <code>hermes --ignore-rules</code> or <code>--safe-mode</code> isolates customisations.
+- Wrong folder context? <code>AGENTS.md</code> only loads from cwd upward.
+- Docs: "Troubleshooting: My Agent Feels Dumber".</p>
+<p><strong>"It said it remembered, but next session it forgot"</strong> → section 10.6 checklist (write actually happened? staged? same agent? memory enabled? new session started?).</p>
+<p><strong>A command hangs or times out</strong> → shell rc files (<code>.zshrc</code>) that prompt or run heavy init; see 12.3 tip. Or the approval prompt is waiting on a gateway platform (<code>/approve</code>). <code>hermes doctor</code> for connectivity.</p>
+<p><strong>Gateway won't start / bots are silent</strong></p>
+<pre><code class="language-bash">hermes gateway status
+hermes logs -f
+hermes gateway restart
+</code></pre>
+<p>On macOS it's a launchd service (<code>~/Library/LaunchAgents/ai.hermes.gateway.plist</code>); <code>launchctl print gui/$(id -u)/ai.hermes.gateway</code> for details.</p>
+<p><strong>Cron job didn't run</strong> → <code>hermes cron list</code> for <code>last_status</code>; <code>blocked_config</code> means preflight failed (credential, skill deps, delivery target). <code>hermes cron run &lt;id&gt;</code> runs now. Logs: <code>hermes logs</code>.</p>
+<p><strong>Update / install issues</strong> → <code>hermes update</code> (source), or reinstall Desktop installer. <code>hermes --safe-mode</code> to rule out plugins/skills/memory.</p>
+<p><strong>Emergency reset</strong> → <code>hermes --safe-mode</code>; config backup files <code>~/.hermes/config.yaml.bak-*</code>; <code>hermes backup snapshot</code>; <code>hermes doctor --fix</code>.</p>
+<hr />
+<h2 id="22-glossary">22. Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Agent</strong></td>
+<td>A Hermes instance = a Hermes home directory (<code>~/.hermes</code> or a profile). Also the general term for the AI worker.</td>
+</tr>
+<tr>
+<td><strong>Profile / named agent</strong></td>
+<td>An isolated Hermes home under <code>~/.hermes/profiles/&lt;name&gt;/</code> with its own config, keys, memory, skills, sessions.</td>
+</tr>
+<tr>
+<td><strong>Subagent / delegate</strong></td>
+<td>Temporary child run spawned by <code>delegate_task</code>; isolated context, returns a summary.</td>
+</tr>
+<tr>
+<td><strong>Routine</strong></td>
+<td>A cron job: scheduled prompt/script with its own skills, model pin, working dir and delivery.</td>
+</tr>
+<tr>
+<td><strong>Gateway</strong></td>
+<td>The long-running background service owning messaging adapters, sessions, and the cron scheduler.</td>
+</tr>
+<tr>
+<td><strong>Tool / toolset</strong></td>
+<td>A function the model can call / a named group of such functions you can enable or disable.</td>
+</tr>
+<tr>
+<td><strong>Skill</strong></td>
+<td>On-demand procedure document (<code>SKILL.md</code>) loaded progressively.</td>
+</tr>
+<tr>
+<td><strong>Memory</strong></td>
+<td>The two curated files (<code>MEMORY.md</code>, <code>USER.md</code>) injected at session start.</td>
+</tr>
+<tr>
+<td><strong>Session</strong></td>
+<td>One conversation, stored in <code>state.db</code>.</td>
+</tr>
+<tr>
+<td><strong>Bot Chat</strong></td>
+<td>The permanent canonical conversation of a named agent in the Agents view.</td>
+</tr>
+<tr>
+<td><strong>Curator</strong></td>
+<td>Background maintenance of agent-created skills (usage tracking, staleness, archive — never delete).</td>
+</tr>
+<tr>
+<td><strong>Prompt cache / frozen snapshot</strong></td>
+<td>The system prompt is fixed at session start (including memory), which is why changes appear next session.</td>
+</tr>
+<tr>
+<td><strong>Terminal backend</strong></td>
+<td>Where the agent's shell runs: local, Docker, SSH, or cloud sandbox.</td>
+</tr>
+<tr>
+<td><strong>Compression</strong></td>
+<td>Automatic summarising of old context when the conversation nears the context limit.</td>
+</tr>
+<tr>
+<td><strong>Checkpoint</strong></td>
+<td>Shadow-git snapshot of files, restorable with <code>/rollback</code>.</td>
+</tr>
+<tr>
+<td><strong>MCP</strong></td>
+<td>Model Context Protocol — standard for connecting external tool servers.</td>
+</tr>
+<tr>
+<td><strong>ACP</strong></td>
+<td>Agent Client Protocol — how Hermes runs inside IDEs.</td>
+</tr>
+<tr>
+<td><strong>Tool Gateway</strong></td>
+<td>Nous Portal's bundle of web search, image generation, TTS, cloud browser under one subscription.</td>
+</tr>
+<tr>
+<td><strong>Kanban</strong></td>
+<td>Durable multi-agent task board with a dispatcher and worker lanes.</td>
+</tr>
+<tr>
+<td><strong>Distribution</strong></td>
+<td>A git-packaged whole agent (personality, skills, routines, config) others can install.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="23-where-to-learn-more">23. Where to learn more</h2>
+<p>Key docs pages (all at <code>https://hermesagent.com/docs/…</code>):</p>
+<ul>
+<li><strong>Getting started:</strong> <code>/getting-started/installation</code>, <code>/getting-started/quickstart</code>, <code>/getting-started/first-week</code>, <code>/getting-started/memory-explained</code></li>
+<li><strong>Core:</strong> <code>/user-guide/configuration</code>, <code>/user-guide/configuring-models</code>, <code>/user-guide/sessions</code>, <code>/user-guide/profiles</code>, <code>/user-guide/bot-mode</code></li>
+<li><strong>Features:</strong> <code>/user-guide/features/tools</code>, <code>/user-guide/features/skills</code>, <code>/user-guide/features/memory</code>, <code>/user-guide/features/cron</code>, <code>/user-guide/features/delegation</code>, <code>/user-guide/features/kanban</code>, <code>/user-guide/features/curator</code>, <code>/user-guide/features/goals</code>, <code>/user-guide/features/loops</code></li>
+<li><strong>Everything else:</strong> <code>/llms.txt</code> (one-line index of every page) and <code>/llms-full.txt</code> (the whole documentation in one file)</li>
+<li><strong>Reference:</strong> <code>/reference/cli-commands</code>, <code>/reference/slash-commands</code>, <code>/reference/tools-reference</code>, <code>/reference/toolsets-reference</code>, <code>/reference/profile-commands</code></li>
+<li><strong>Security:</strong> <code>/user-guide/security</code>, <code>/guides/secure-hermes-on-a-work-machine</code></li>
+<li><strong>Troubleshooting:</strong> <code>/reference/faq</code>, <code>/guides/troubleshooting-agent-quality</code></li>
+</ul>
+<hr />
+<p><em>End of guide. This document lives in <code>/Users/lonezebra/Local Documents/Hermes/hermes-guide/</code>.</em></p>
+  </main>
+</div>
+</body>
+</html>
