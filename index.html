@@ -575,7 +575,7 @@
 </tr>
 <tr>
 <td><strong>Shell installer</strong> (Linux / macOS / WSL2)</td>
-<td><code>curl -fsSL https://hermesagent.com/install.sh \\\| bash</code></td>
+<td><code>curl -fsSL https://hermesagent.com/install.sh \\\\| bash</code></td>
 <td>CLI-only; bootstraps package manager, Python, deps</td>
 </tr>
 <tr>
@@ -740,7 +740,7 @@ hermes chat -q &quot;…&quot;        # one-shot question
 </tr>
 <tr>
 <td><strong>Approvals</strong></td>
-<td><code>mode: smart</code>; deny patterns for <code>git push --force*</code>, <code>git push -f*</code>, <code>git reset --hard*</code>, <code>rsync *--delete*</code>, <code>*curl*\\|*sh*</code>, <code>scp *</code>; <code>cron_mode: deny</code>; <code>unattended_mode: deny</code>; <code>destructive_slash_confirm: true</code></td>
+<td><code>mode: smart</code>; deny patterns for <code>git push --force*</code>, <code>git push -f*</code>, <code>git reset --hard*</code>, <code>rsync *--delete*</code>, <code>*curl*\\\|*sh*</code>, <code>scp *</code>; <code>cron_mode: deny</code>; <code>unattended_mode: deny</code>; <code>destructive_slash_confirm: true</code></td>
 <td>Safe-but-smooth: routine commands run, risky ones ask, forbidden ones are refused; scheduled/unattended runs refuse anything needing approval</td>
 </tr>
 <tr>
@@ -1970,7 +1970,7 @@ hermes --ignore-rules        # skip AGENTS/SOUL/memory/skill injection
 <tr>
 <td><strong>Persistent goals</strong></td>
 <td>A standing objective the agent keeps working toward across turns until done</td>
-<td><code>/goal &lt;text&gt;</code>, <code>/goal sub</code>, <code>/goal pause\\|resume\\|clear</code></td>
+<td><code>/goal &lt;text&gt;</code>, <code>/goal sub</code>, <code>/goal pause\\\|resume\\\|clear</code></td>
 </tr>
 <tr>
 <td><strong>Webhooks / event triggers</strong></td>
@@ -2072,7 +2072,7 @@ hermes --ignore-rules        # skip AGENTS/SOUL/memory/skill injection
 <tr>
 <td><strong>Plugins</strong></td>
 <td>Add tools, platforms, model/memory/search providers, hooks</td>
-<td><code>hermes plugins install\\|enable\\|disable\\|list</code>; <strong>Hermes Market</strong> in Desktop</td>
+<td><code>hermes plugins install\\\|enable\\\|disable\\\|list</code>; <strong>Hermes Market</strong> in Desktop</td>
 </tr>
 <tr>
 <td><strong>MCP servers</strong></td>
@@ -2087,7 +2087,7 @@ hermes --ignore-rules        # skip AGENTS/SOUL/memory/skill injection
 <tr>
 <td><strong>Themes / skins</strong></td>
 <td>Recolour every surface</td>
-<td><code>hermes skin list\\|use\\|set &lt;key&gt; &lt;hex&gt;</code>; <code>display.skin</code>; edit the <strong>active</strong> skin, never fork <code>default</code></td>
+<td><code>hermes skin list\\\|use\\\|set &lt;key&gt; &lt;hex&gt;</code>; <code>display.skin</code>; edit the <strong>active</strong> skin, never fork <code>default</code></td>
 </tr>
 <tr>
 <td><strong>Desktop plugins</strong></td>
@@ -2159,31 +2159,31 @@ hermes --ignore-rules        # skip AGENTS/SOUL/memory/skill injection
 </tr>
 <tr>
 <td>Config</td>
-<td><code>hermes config get\\|set\\|edit\\|show</code></td>
+<td><code>hermes config get\\\|set\\\|edit\\\|show</code></td>
 </tr>
 <tr>
 <td>Tools</td>
-<td><code>hermes tools [list\\|enable\\|disable]</code></td>
+<td><code>hermes tools [list\\\|enable\\\|disable]</code></td>
 </tr>
 <tr>
 <td>Skills</td>
-<td><code>hermes skills list\\|browse\\|install\\|update</code></td>
+<td><code>hermes skills list\\\|browse\\\|install\\\|update</code></td>
 </tr>
 <tr>
 <td>Agents</td>
-<td><code>hermes profile list\\|create\\|use\\|show\\|delete</code>; <code>hermes -p &lt;name&gt; chat</code></td>
+<td><code>hermes profile list\\\|create\\\|use\\\|show\\\|delete</code>; <code>hermes -p &lt;name&gt; chat</code></td>
 </tr>
 <tr>
 <td>Routines</td>
-<td><code>hermes cron list\\|create\\|edit\\|pause\\|resume\\|run\\|remove</code></td>
+<td><code>hermes cron list\\\|create\\\|edit\\\|pause\\\|resume\\\|run\\\|remove</code></td>
 </tr>
 <tr>
 <td>Gateway</td>
-<td><code>hermes gateway status\\|start\\|stop\\|restart\\|setup</code></td>
+<td><code>hermes gateway status\\\|start\\\|stop\\\|restart\\\|setup</code></td>
 </tr>
 <tr>
 <td>Sessions</td>
-<td><code>hermes sessions list\\|browse\\|export\\|prune</code></td>
+<td><code>hermes sessions list\\\|browse\\\|export\\\|prune</code></td>
 </tr>
 <tr>
 <td>Logs</td>
@@ -2191,15 +2191,15 @@ hermes --ignore-rules        # skip AGENTS/SOUL/memory/skill injection
 </tr>
 <tr>
 <td>Plugins</td>
-<td><code>hermes plugins list\\|install\\|enable\\|disable</code></td>
+<td><code>hermes plugins list\\\|install\\\|enable\\\|disable</code></td>
 </tr>
 <tr>
 <td>MCP</td>
-<td><code>hermes mcp list\\|add\\|test\\|remove</code></td>
+<td><code>hermes mcp list\\\|add\\\|test\\\|remove</code></td>
 </tr>
 <tr>
 <td>Auth</td>
-<td><code>hermes auth list\\|add\\|status</code></td>
+<td><code>hermes auth list\\\|add\\\|status</code></td>
 </tr>
 <tr>
 <td>Backup</td>
@@ -2207,7 +2207,7 @@ hermes --ignore-rules        # skip AGENTS/SOUL/memory/skill injection
 </tr>
 <tr>
 <td>Curator</td>
-<td><code>hermes curator status\\|run\\|pin\\|archive</code></td>
+<td><code>hermes curator status\\\|run\\\|pin\\\|archive</code></td>
 </tr>
 </tbody>
 </table>
@@ -2234,7 +2234,7 @@ hermes --ignore-rules        # skip AGENTS/SOUL/memory/skill injection
 </tr>
 <tr>
 <td>Tools</td>
-<td><code>/tools</code>, <code>/toolsets</code>, <code>/skills</code>, <code>/skill &lt;name&gt;</code>, <code>/bundles</code>, <code>/learn &lt;source&gt;</code>, <code>/curator</code>, <code>/plugins</code>, <code>/reload [mcp\\|skills]</code></td>
+<td><code>/tools</code>, <code>/toolsets</code>, <code>/skills</code>, <code>/skill &lt;name&gt;</code>, <code>/bundles</code>, <code>/learn &lt;source&gt;</code>, <code>/curator</code>, <code>/plugins</code>, <code>/reload [mcp\\\|skills]</code></td>
 </tr>
 <tr>
 <td>Automation</td>
@@ -2242,7 +2242,7 @@ hermes --ignore-rules        # skip AGENTS/SOUL/memory/skill injection
 </tr>
 <tr>
 <td>Memory</td>
-<td><code>/memory [pending\\|approve\\|reject]</code></td>
+<td><code>/memory [pending\\\|approve\\\|reject]</code></td>
 </tr>
 <tr>
 <td>Info</td>
@@ -2250,7 +2250,7 @@ hermes --ignore-rules        # skip AGENTS/SOUL/memory/skill injection
 </tr>
 <tr>
 <td>Voice/UI</td>
-<td><code>/voice [on\\|off\\|tts]</code>, <code>/skin [name]</code>, <code>/statusbar</code>, <code>/timestamps</code>, <code>/pet</code></td>
+<td><code>/voice [on\\\|off\\\|tts]</code>, <code>/skin [name]</code>, <code>/statusbar</code>, <code>/timestamps</code>, <code>/pet</code></td>
 </tr>
 <tr>
 <td>Exit</td>

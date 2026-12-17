@@ -203,7 +203,7 @@ One directory holds an agent's whole life. Yours (default agent) is `~/.hermes/`
 | Method | Command / route | Notes |
 |---|---|---|
 | **Hermes Desktop installer** (recommended for Mac/Windows) | Download from <https://hermesagent.com> | Installs the Electron app *and* the CLI + runtime; handles updates |
-| **Shell installer** (Linux / macOS / WSL2) | `curl -fsSL https://hermesagent.com/install.sh \\\| bash` | CLI-only; bootstraps package manager, Python, deps |
+| **Shell installer** (Linux / macOS / WSL2) | `curl -fsSL https://hermesagent.com/install.sh \\\\| bash` | CLI-only; bootstraps package manager, Python, deps |
 | **Windows native** | `iex (irm https://hermesagent.com/install.ps1)` | See the Windows native guide |
 | **Docker** | official setup guide | Runs Hermes in a container; can also use Docker as terminal sandbox |
 | **Nix / NixOS** | `nix run` or the NixOS module | Declarative; container mode available |
@@ -263,7 +263,7 @@ This is the state of your **Mac's local Hermes install** as checked on 17 Dec 20
 | **Gateway** | **Running**, supervised by launchd (`ai.hermes.gateway.plist`), auto-start at login | Bots and routines run without the window open |
 | **Gateway platforms** | `api_server` on `127.0.0.1:8642`; **iMessage via Photon** | API server is on; iMessage bridge is configured |
 | **Terminal backend** | `local`, working directory `/Users/lonezebra/Local Documents/Hermes`, timeout 180 s | Agent runs shell commands on your Mac, rooted in your Hermes projects folder |
-| **Approvals** | `mode: smart`; deny patterns for `git push --force*`, `git push -f*`, `git reset --hard*`, `rsync *--delete*`, `*curl*\\|*sh*`, `scp *`; `cron_mode: deny`; `unattended_mode: deny`; `destructive_slash_confirm: true` | Safe-but-smooth: routine commands run, risky ones ask, forbidden ones are refused; scheduled/unattended runs refuse anything needing approval |
+| **Approvals** | `mode: smart`; deny patterns for `git push --force*`, `git push -f*`, `git reset --hard*`, `rsync *--delete*`, `*curl*\\\|*sh*`, `scp *`; `cron_mode: deny`; `unattended_mode: deny`; `destructive_slash_confirm: true` | Safe-but-smooth: routine commands run, risky ones ask, forbidden ones are refused; scheduled/unattended runs refuse anything needing approval |
 | **Hook** | `pre_tool_call` → `/Users/lonezebra/.hermes/hooks/scope_guard.py`, fail-closed, 10 s timeout | A custom guard that can block tool calls outside your allowed scope; if it errors, the call is blocked |
 | **Checkpoints** | Enabled | Filesystem snapshots available for `/rollback` |
 | **Memory** | Enabled: `MEMORY.md` (0 / 2,200 chars), `USER.md` (567 / 1,375 chars — you have a user profile). Nudge every 10 turns; no write-approval gate | Built-in memory active; no external provider |
@@ -1076,7 +1076,7 @@ hermes --ignore-rules        # skip AGENTS/SOUL/memory/skill injection
 | **Routines (cron)** | Scheduled prompt/script, fresh session, own skills/model/workdir/delivery | Section 9 |
 | **Delegation** | Parallel subagents inside a session | `delegate_task` (8.4) |
 | **Loops** | Re-run a prompt on a recurring interval inside the current session (Hermes' take on `/loop`) | `/loop 10m <prompt> [--later] [--forever]` (old `/heartbeat` was merged into it) |
-| **Persistent goals** | A standing objective the agent keeps working toward across turns until done | `/goal <text>`, `/goal sub`, `/goal pause\\|resume\\|clear` |
+| **Persistent goals** | A standing objective the agent keeps working toward across turns until done | `/goal <text>`, `/goal sub`, `/goal pause\\\|resume\\\|clear` |
 | **Webhooks / event triggers** | An external event (GitHub PR, alert, form) fires a routine immediately | `hermes webhook subscribe …` + routine `cron_job` link; docs: Webhooks |
 | **Event hooks** | Your own scripts run at lifecycle points (pre/post tool call, session events, etc.) | `hooks:` in config; yours has `pre_tool_call` → `scope_guard.py` |
 | **Batch processing** | Run the agent over many inputs to generate trajectories/datasets in parallel | docs: Batch Processing |
@@ -1129,10 +1129,10 @@ Smart approvals ✓, deny list ✓, cron/unattended deny ✓, pre-tool hook with
 
 | Extension | What it does | Where |
 |---|---|---|
-| **Plugins** | Add tools, platforms, model/memory/search providers, hooks | `hermes plugins install\\|enable\\|disable\\|list`; **Hermes Market** in Desktop |
+| **Plugins** | Add tools, platforms, model/memory/search providers, hooks | `hermes plugins install\\\|enable\\\|disable\\\|list`; **Hermes Market** in Desktop |
 | **MCP servers** | External tool servers via Model Context Protocol | `hermes mcp add …` |
 | **Skills** | Procedures (section 11) | `~/.hermes/skills/`, Hub, `/learn` |
-| **Themes / skins** | Recolour every surface | `hermes skin list\\|use\\|set <key> <hex>`; `display.skin`; edit the **active** skin, never fork `default` |
+| **Themes / skins** | Recolour every surface | `hermes skin list\\\|use\\\|set <key> <hex>`; `display.skin`; edit the **active** skin, never fork `default` |
 | **Desktop plugins** | UI panes/widgets/commands/pages in the Desktop app | `~/.hermes/desktop-plugins/` |
 | **TUI widgets** | Docked panel apps in the Ink TUI | `~/.hermes/tui-widgets/` |
 | **Pets** | Animated mascots reacting to agent activity | `hermes pets`; `~/.hermes/pets/` |
@@ -1154,19 +1154,19 @@ Smart approvals ✓, deny list ✓, cron/unattended deny ✓, pre-tool hook with
 | Resume | `hermes -c` / `hermes -r <id>` |
 | Health | `hermes doctor` · `hermes status --full` |
 | Model | `hermes model` |
-| Config | `hermes config get\\|set\\|edit\\|show` |
-| Tools | `hermes tools [list\\|enable\\|disable]` |
-| Skills | `hermes skills list\\|browse\\|install\\|update` |
-| Agents | `hermes profile list\\|create\\|use\\|show\\|delete`; `hermes -p <name> chat` |
-| Routines | `hermes cron list\\|create\\|edit\\|pause\\|resume\\|run\\|remove` |
-| Gateway | `hermes gateway status\\|start\\|stop\\|restart\\|setup` |
-| Sessions | `hermes sessions list\\|browse\\|export\\|prune` |
+| Config | `hermes config get\\\|set\\\|edit\\\|show` |
+| Tools | `hermes tools [list\\\|enable\\\|disable]` |
+| Skills | `hermes skills list\\\|browse\\\|install\\\|update` |
+| Agents | `hermes profile list\\\|create\\\|use\\\|show\\\|delete`; `hermes -p <name> chat` |
+| Routines | `hermes cron list\\\|create\\\|edit\\\|pause\\\|resume\\\|run\\\|remove` |
+| Gateway | `hermes gateway status\\\|start\\\|stop\\\|restart\\\|setup` |
+| Sessions | `hermes sessions list\\\|browse\\\|export\\\|prune` |
 | Logs | `hermes logs [-f] [errors]` |
-| Plugins | `hermes plugins list\\|install\\|enable\\|disable` |
-| MCP | `hermes mcp list\\|add\\|test\\|remove` |
-| Auth | `hermes auth list\\|add\\|status` |
+| Plugins | `hermes plugins list\\\|install\\\|enable\\\|disable` |
+| MCP | `hermes mcp list\\\|add\\\|test\\\|remove` |
+| Auth | `hermes auth list\\\|add\\\|status` |
 | Backup | `hermes backup snapshot` |
-| Curator | `hermes curator status\\|run\\|pin\\|archive` |
+| Curator | `hermes curator status\\\|run\\\|pin\\\|archive` |
 
 ### 19.2 In-session slash commands (most used)
 
@@ -1175,11 +1175,11 @@ Smart approvals ✓, deny list ✓, cron/unattended deny ✓, pre-tool hook with
 | Session | `/new`, `/compact`, `/branch`, `/undo`, `/retry`, `/title`, `/status`, `/stop`, `/rollback`, `/diff`, `/backup snapshot` |
 | Flow | `/bg <prompt>`, `/btw <question>`, `/queue <prompt>`, `/steer <prompt>`, `/goal`, `/loop 10m <prompt>` |
 | Model | `/model [name] [--global]`, `/reasoning [level]`, `/personality [name]`, `/fast`, `/verbose` |
-| Tools | `/tools`, `/toolsets`, `/skills`, `/skill <name>`, `/bundles`, `/learn <source>`, `/curator`, `/plugins`, `/reload [mcp\\|skills]` |
+| Tools | `/tools`, `/toolsets`, `/skills`, `/skill <name>`, `/bundles`, `/learn <source>`, `/curator`, `/plugins`, `/reload [mcp\\\|skills]` |
 | Automation | `/cron [sub]`, `/blueprint [name]`, `/kanban [sub]`, `/suggestions` |
-| Memory | `/memory [pending\\|approve\\|reject]` |
+| Memory | `/memory [pending\\\|approve\\\|reject]` |
 | Info | `/help`, `/usage`, `/insights`, `/whoami`, `/profile`, `/platforms`, `/journey`, `/billing`, `/version` |
-| Voice/UI | `/voice [on\\|off\\|tts]`, `/skin [name]`, `/statusbar`, `/timestamps`, `/pet` |
+| Voice/UI | `/voice [on\\\|off\\\|tts]`, `/skin [name]`, `/statusbar`, `/timestamps`, `/pet` |
 | Exit | `/quit` (`/exit`) |
 
 ---
